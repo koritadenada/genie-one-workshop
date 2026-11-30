@@ -397,7 +397,7 @@ const TERMS = {
   'benchmark': 'What an expense usually costs at a port for a similar vessel: the median of past final amounts.',
   'metric views': 'Governed business metrics in Unity Catalog. Genie uses them so a KPI means the same thing everywhere.',
   'certified': 'A data owner marked the asset as trusted. Genie prefers certified assets.',
-  'domain': 'A business area in Discover (for example Operations or Sales) that groups its data, agents, dashboards and Pages.',
+  'domain': 'A business area in Discover (for example Disbursement Accounts or Sales) that groups its data, agents, dashboards and Pages.',
   'Page': 'A governed definition of a business term. Genie One uses published Pages and cites them.',
   'skill': 'A reusable recipe for Genie One, written once in a text file and called with / and its name.',
   'Genie Agent': 'A specialist for one area, curated by a data team: chosen tables, instructions and example questions.',
@@ -421,12 +421,11 @@ const CH = [
  { id: 'ch2', c: 'green', icon: 'i-grid', k: 'Chapter 2', t: 'Find', d: 'Discover and Pages',
    why: 'Before anyone asks a question, they need to know what exists and what it means. Nobody needs a catalog or schema name.',
    steps: [
-    { t: 'Browse by business area', pill: 'pp', pillT: 'Domains: Public Preview', where: ['Discover', 'Browse by domain'], text: 'The data is organized like the company: each team finds its own <span class="term">domain</span>.', check: 'Operations, Port Analysis, Finance, Sales, Customer Success and Engineering, plus <b>General</b> for the terms everyone shares.', docs: [['Discover', 'discover/discover-page']] },
-    { t: 'Open a domain', where: ['Discover', 'Operations'], text: 'Operations is the biggest area, so it has subdomains. Look for the <span class="term">certified</span> check mark on tables and <span class="term">metric views</span>.', check: 'Subdomains <b>DA Audit</b> and <b>DA Workflow</b>, the Operations agents, the dashboard and certified tables.' },
+    { t: 'Browse by business area', pill: 'pp', pillT: 'Domains: Public Preview', where: ['Discover', 'Browse by domain'], text: 'The data is organized like the company: each team finds its own <span class="term">domain</span>.', check: 'Disbursement Accounts, Port Analysis, Finance and Payments, Sales, Customer Success, Product and Technology and People and Culture, plus <b>General</b> for the terms everyone shares.', docs: [['Discover', 'discover/discover-page']] },
+    { t: 'Open your own domain', where: ['Discover', 'Disbursement Accounts'], text: 'Or the domain of your team. Disbursement Accounts is the biggest, so it has subdomains. The <span class="term">certified</span> check mark shows the data you can trust.', check: 'Subdomains <b>DA Audit</b> and <b>DA Workflow</b>, the team\'s agents, the dashboard and certified data.' },
     { t: 'Read a business definition', pill: 'beta', pillT: 'Pages: Beta', links: [['Open the Page FDA', 'discover/pages/2a0b356f-f822-4074-9781-71bea688d0ca', 'isDbOne=true']], where: ['Discover', 'General', 'Pages', 'Final disbursement account (FDA)'], text: 'A <span class="term">Page</span> is written once by the business. Genie One uses published Pages and cites them in its answers.', check: 'The definition, its synonyms and the related data.', docs: [['Pages', 'uc-semantics/pages']] },
     { t: 'Exercise: how is a benchmark chosen?', ex: true, links: [['Open the Page Benchmark', 'discover/pages/9bc3f653-08eb-4cee-a04f-70bdc5b1bf73', 'isDbOne=true']], text: 'Find the Page that explains how a <span class="term">benchmark</span> is chosen. What is the minimum number of past lines it needs?', check: '<b>3 past lines.</b> Page <i>Benchmark</i>: it tries the most specific level first (same port, vessel type, size band and category), then the region, then the port alone.' },
-    { t: 'Open a table', where: ['Discover', 'Operations', 'expense_reconciliation'], text: 'Description, column descriptions and certification, in business words. <b>Ask Genie</b> starts a chat about this table.', docs: [['Find assets', 'genie-one/find-assets']] },
-    { t: 'See what you cannot read', where: ['Discover', 'Engineering', 'Reference Data', 'vessel'], text: 'Unity Catalog decides what each person sees, in Discover and in every Genie answer.', check: 'Sales, Port Analysis and Customer Success: the description and columns, no rows, and a <b>Request access</b> button that sends the request to the data owner. Engineering: you can read it.' }
+    { t: 'See what you cannot read', where: ['Discover', 'Product and Technology', 'Reference Data', 'vessel'], text: 'Each person sees only the data they are allowed to see, in Discover and in every Genie answer.', check: 'Most teams: the description, no rows, and a <b>Request access</b> button that sends the request to the data owner. Product and Technology: you can read it.' }
    ]},
  { id: 'ch3', c: 'orange', icon: 'i-chat', k: 'Chapter 3', t: 'Ask', d: 'Chat with your data',
    why: 'Plain language in, a number you can trust out, then a recommendation. No agent chosen, no table named: Genie One finds the certified data itself.',
@@ -454,7 +453,7 @@ const CH = [
    steps: [
     { t: 'Run a team skill', p: '/customer-review Atlas Ocean Transport', text: 'A <span class="term">skill</span> is a recipe the team wrote once, so every customer review looks the same.', check: 'A one-page review: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught (57 lines to dispute), ~EUR 186k savings found against benchmarks, FDA turnaround slightly better than the platform average, and next steps.', docs: [['Skills', 'genie-one/skills']] },
     { t: 'Read the recipe', where: ['Customizations', 'Skills', 'customer-review'], text: 'It is a text file: which metric views, which blocks, which format. Change the file, and every review changes.' },
-    { t: 'Create your own skill by asking', p: 'Create a skill that drafts a polite dispute email to a port agent for the lines of one port call with verdict OVER_QUOTE, citing the invoice page.', text: 'Your skills are private until you share them. The Disbursement Accounts team drafts these emails every day (chapter 4).', check: 'A new skill under <b>Customizations</b> &gt; <b>Skills</b>. Try it on port call 20217.' }
+    { t: 'Create your own skill by asking', p: 'Create a skill that writes a short follow-up email to a customer after their review: the three numbers that matter most and the next steps.', text: 'Your skills are private until you share them.', check: 'A new skill under <b>Customizations</b> &gt; <b>Skills</b>. Try it on Atlas Ocean Transport.' }
    ]},
  { id: 'ch7', c: 'orange', icon: 'i-page', k: 'Chapter 7', t: 'Draft Documents and Collaborate', d: 'Docs, slides, Pages',
    why: 'From an answer to something your manager or your customer can read, and business knowledge the whole team shares.',
@@ -475,13 +474,12 @@ const CH = [
    why: 'Now it runs without you.',
    steps: [
     { t: 'Schedule the customer review', p: 'On the first Monday of every month at 8:00, prepare the customer review for Atlas Ocean Transport with the document and the slide deck for the customer meeting, and email it to me and to my colleague Darius.', check: 'A task under <b>Schedules</b>. Each run posts the result in a chat thread and emails it to you with the visualizations and a PDF.', note: 'The docs describe the email to the task owner only. If your colleague does not get it, share the document and the deck with them instead (chapter 7).', docs: [['Scheduled tasks', 'genie-one/scheduled-tasks']] },
-    { t: 'Run it now', where: ['Schedules', 'your task', 'Run now'], text: 'No need to wait for the first Monday. Edit the title, instructions or time zone in the same place.' },
-    { t: 'Create one by hand', where: ['Schedules', 'Create in chat', 'Create manually'], text: 'Fill <b>Title</b>, <b>Instructions</b> and <b>Schedule</b>. A skill works here too: put <code>/customer-review Atlas Ocean Transport</code> in the instructions.' }
+    { t: 'Run it now', where: ['Schedules', 'your task', 'Run now'], text: 'No need to wait for the first Monday. Edit the title, instructions or time zone in the same place.' }
    ]},
  { id: 'ch9', c: 'blue', icon: 'i-upload', k: 'Chapter 9', t: 'Bring your own file', d: 'Upload and combine',
-   why: 'Combine your own file with the governed data, in the same chat.',
+   why: 'A customer sends a spreadsheet: combine it with the governed data, in the same chat.',
    steps: [
-    { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a> (planned calls per port next quarter), add it to a chat, then ask:', p: 'Using the uploaded file, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] }
+    { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Atlas Ocean Transport sent its planned port calls for next quarter. Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a>, add it to a chat, then ask:', p: 'Using the uploaded file of planned port calls from Atlas Ocean Transport, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] }
    ]},
  { id: 'ch10', c: 'navy', icon: 'i-live', k: 'Chapter 10', t: 'Anywhere', d: 'Phone, desktop, Slack, Teams',
    why: 'The same Genie and the same permissions, where people already work.', tiles: true }
@@ -497,39 +495,35 @@ const ANY = [
 ];
 
 const TEAMS = [
-  { id: 'da', t: 'Disbursement Accounts', c: 'lava', icon: 'i-check', titles: ['Disbursement Accounts Supervisor'], agents: ['DA audit', 'DA operations'], domain: 'Operations', qs: [
-    ['Payments on hold', 'DA audit', 'Which payments are on hold and why?', '3 final DAs on hold: Piraeus and Rotterdam (bank account differs from the master data), Antwerp (account, SWIFT and date read with low confidence, so a person checks before paying).'],
+  { id: 'da', t: 'Disbursement Accounts', c: 'lava', icon: 'i-check', titles: ['Disbursement Accounts Supervisor'], agents: ['DA audit', 'DA operations'], domain: 'Disbursement Accounts', qs: [
     ['Line level, with the evidence', 'DA audit', 'Show me the pilotage line of port call 20217', 'Quoted 2,500, final 2,730: +9.2%, verdict <span class="term">OVER_QUOTE</span>, action review, from invoice page 4.'],
     ['Slow port agents', 'DA operations', 'Which port agents take longest to send the FDA after sailing?', 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).'],
-    ['Dispute email', 'Home chat', 'Draft a polite dispute email to Pierhead Agency Rotterdam for the OVER_QUOTE lines of port call 20217, citing the invoice page of each line.', 'An email listing 6 lines with their invoice page: Port dues (page 2), Light dues (3), Pilotage (4: quoted 2,500, billed 2,730), Towage (5), Garbage removal (8), Crew change (9); about EUR 1,342 above the quote in total. In chapter 6 you turn this into a skill.']]},
+    ['Dispute email', 'Home chat', 'Draft a polite dispute email to Pierhead Agency Rotterdam for the OVER_QUOTE lines of port call 20217, citing the invoice page of each line.', 'An email listing 6 lines with their invoice page: Port dues (page 2), Light dues (3), Pilotage (4: quoted 2,500, billed 2,730), Towage (5), Garbage removal (8), Crew change (9); about EUR 1,342 above the quote in total. To reuse it for every port call, save it as a skill (chapter 6 shows how).']]},
   { id: 'pa', t: 'Port Analysis', c: 'blue', icon: 'i-chart', titles: ['Port Analyst', 'Junior Port Analyst'], agents: ['Port costs and benchmarks'], domain: 'Port Analysis', qs: [
     ['Negotiate before the call', 'Port costs and benchmarks', 'Which quotes are more than 10% above the benchmark, and how much could we save?', '<b>503</b> flagged quote lines, about <b>EUR 558k</b> potential saving.'],
     ['Most expensive ports', 'Port costs and benchmarks', 'Which ports have the highest cost per call?', 'Hamburg (~EUR 38.5k, 26 calls), Singapore (~EUR 37.1k, 36 calls), Houston (~EUR 36.3k, 10 calls).'],
-    ['Savings by category', 'Port costs and benchmarks', 'Where are the biggest savings against the benchmark, by expense category?', 'Port dues (~EUR 400k), Towage (~EUR 227k), Pilotage (~EUR 101k).'],
     ['Quotes to negotiate now', 'Port costs and benchmarks', 'Which open quotes are flagged above the benchmark?', 'The 7 submitted quote lines above their benchmark, with the gap and the reason.']]},
-  { id: 'fi', t: 'Finance and Payments', c: 'green', icon: 'i-shield', titles: ['Finance & Accounting Lead', 'Payment Operations Team Lead', 'Junior Finance Operations Analyst'], agents: ['DA audit'], domain: 'Finance', qs: [
+  { id: 'fi', t: 'Finance and Payments', c: 'green', icon: 'i-shield', titles: ['Finance & Accounting Lead', 'Payment Operations Team Lead', 'Junior Finance Operations Analyst'], agents: ['DA audit'], domain: 'Finance and Payments', qs: [
     ['Bank details check', 'DA audit', 'How many final DA packs did we check before payment, and how many bank details did not match?', '24 packs checked, 3 with bank details that do not match the platform, so 3 payments on hold.'],
     ['Money on hold', 'DA audit', 'Which payments are on hold, for how much, and why?', 'About <b>EUR 49k</b> on hold: Bayview Maritime Antwerp (~EUR 18.6k), Quayside Shipping Agents Piraeus (~EUR 18.1k), Compass Ship Agency Rotterdam (~EUR 12.4k); the bank account differs, and for Antwerp also SWIFT and date.'],
     ['By currency', 'DA audit', 'What is the total final amount of the checked DAs per currency?', 'EUR: 19 DAs, ~581k. USD: 5 DAs, ~193k (in USD).']]},
   { id: 'sa', t: 'Sales', c: 'orange', icon: 'i-target', titles: ['Account Executive', 'Regional Sales Director'], agents: ['Customer value'], domain: 'Sales', qs: [
     ['Value delivered', 'Customer value', 'Rank customers by over-invoicing caught', 'Atlas Ocean Transport (~EUR 96k), Coral Sea Maritime (~EUR 52k), Northsea Shipping (~EUR 49k).'],
     ['Upsell: savings left', 'Customer value', 'Which customers could save the most against benchmarks?', 'Atlas Ocean Transport (~EUR 186k), Coral Sea Maritime (~EUR 139k), Ionian Navigation (~EUR 107k).'],
-    ['Per region', 'Customer value', 'Which regions bring the most spend under management?', 'North Europe (~EUR 4.22M, 123 port calls), Mediterranean (~EUR 3.58M, 124), Asia (~EUR 2.25M, 67).'],
-    ['One customer', 'Customer value', 'Give me a value summary for Atlas Ocean Transport', '71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught, ~EUR 186k savings found, 57 lines to dispute.']]},
+    ['Per region', 'Customer value', 'Which regions bring the most spend under management?', 'North Europe (~EUR 4.22M, 123 port calls), Mediterranean (~EUR 3.58M, 124), Asia (~EUR 2.25M, 67).']]},
   { id: 'cs', t: 'Customer Success', c: 'blue', icon: 'i-users', titles: ['Customer Success'], agents: ['Customer value', 'DA operations'], domain: 'Customer Success', qs: [
     ['Waiting customers', 'DA operations', 'Which customers wait longest for the FDA after sailing?', 'Meridian Tankers (~137 h), Baltic Star Lines (~132 h), Northsea Shipping (~127 h).'],
-    ['Disputes for one customer', 'Customer value', 'How many lines should be disputed for Atlas Ocean Transport?', '57.']]},
-  { id: 'pt', t: 'Product and Technology', c: 'navy', icon: 'i-terminal', titles: ['Chief Product & Technology Officer'], agents: ['Document AI quality'], domain: 'Engineering', qs: [
+    ['Our biggest customer', 'DA operations', 'For Atlas Ocean Transport, how fast do we send the FDA after sailing, compared with the average?', '121 hours for Atlas Ocean Transport against 123 hours on average: slightly better.']]},
+  { id: 'pt', t: 'Product and Technology', c: 'navy', icon: 'i-terminal', titles: ['Chief Product & Technology Officer'], agents: ['Document AI quality'], domain: 'Product and Technology', qs: [
     ['Documents processed', 'Document AI quality', 'How many documents and pages were processed, by type?', '24 each of final DA pack (234 pages), PDA quote (24 pages) and statement of facts (24 pages).'],
     ['Extraction confidence', 'Document AI quality', 'What is the mean confidence of the page map and of the bank extraction?', 'About 0.99 and 0.99; classification agreement 1.0; parse error rate 0.'],
     ['Rules against analysts', 'Document AI quality', 'Where do the rule verdicts agree least with the analysts?', 'Cash to master (~88%), Fresh water (~90%), Customs clearance (~90%); 91.3% overall.']]},
-  { id: 'co', t: 'Compliance', c: 'lava', icon: 'i-cert', titles: ['Head of Compliance'], agents: ['DA audit', 'People and Culture'], domain: 'Finance, People and Culture', qs: [
+  { id: 'co', t: 'Compliance', c: 'lava', icon: 'i-cert', titles: ['Head of Compliance'], agents: ['DA audit', 'People and Culture'], domain: 'Finance and Payments, People and Culture', qs: [
     ['Payment controls', 'DA audit', 'How does the bank details check work, and how many packs failed it?', 'Cites the Page <i>Bank details check</i>; 3 of the 24 packs checked failed it and their payments are on hold.'],
     ['Mandatory training', 'People and Culture', 'Which teams are behind on mandatory compliance training?', 'Sales: 25 courses overdue, 58% completed. Every other team is above 88%.']]},
   { id: 'ct', t: 'Content', c: 'orange', icon: 'i-text', titles: ['Head of Content'], agents: ['Home chat'], domain: 'General', qs: [
     ['Headline numbers', 'Home chat', 'Give me three headline numbers about the value we delivered to customers, for a blog post.', 'About EUR 12.4M spend managed over 395 port calls, ~EUR 461k over-invoicing caught, ~EUR 898k savings found against benchmarks.'],
-    ['A post, ready to edit', 'Home chat', 'Write a short LinkedIn post with these numbers, without naming any customer.', 'A short post with the numbers above and no customer names. Mock data: do not publish.'],
-    ['A case study angle', 'Home chat', 'Which port would make the best case study, and why?', 'Rotterdam is a likely pick: the highest over-invoicing caught (~EUR 88k) and the most lines to dispute. The reasoning varies from run to run.']]},
+    ['A post, ready to edit', 'Home chat', 'Write a short LinkedIn post with these numbers, without naming any customer.', 'A short post with the numbers above and no customer names. Mock data: do not publish.']]},
   { id: 'pc', t: 'People and Culture', c: 'green', icon: 'i-users', titles: ['Vice President of People and Culture', 'Human Resources Generalist'], agents: ['People and Culture'], domain: 'People and Culture', qs: [
     ['Who we are', 'People and Culture', 'How many people do we have per department?', '203 people: Operations 47, Engineering 40, Sales 30, Port Analysis 28, Customer Success 26, Finance 15, HR 9, Management 8.'],
     ['Attrition, and why', 'People and Culture', 'Which departments have the highest attrition, and why do people leave?', 'Customer Success: ~34% a year (18 leavers), mostly for workload (10 of 18).'],
@@ -573,7 +567,7 @@ function flowH() {
 
 
 const PERSONA = {
-  who: 'Business users', sub: 'Sales, Port Analysis, Customer Success, Operations', def: 'Genie One is the simplified Databricks UI for business users: answers from data, without the workspace built for data engineers and scientists.',
+  who: 'Business users', sub: 'Disbursement Accounts, Port Analysis, Finance and Payments, Sales, Compliance, Content, People and Culture', def: 'Genie One is the simplified Databricks UI for business users: answers from data, without the workspace built for data engineers and scientists.',
   goal: 'We want to know how the business is performing, and what to do next.',
   do: [['i-target', 'Know the business inside out'], ['i-chat', 'Ask in plain language'], ['i-check', 'Decide what to pay, dispute or negotiate'], ['i-page', 'Share what terms mean, as Pages']],
   dont: [['i-code', 'Write SQL'], ['i-branch', 'Build pipelines or tables'], ['i-cert', 'Certify data or set up domains']]
