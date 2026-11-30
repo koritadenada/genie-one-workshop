@@ -119,6 +119,11 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .foot-links { margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
 .foot-links a { color: var(--ink-3); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
 .foot-links a:hover { color: var(--c); }
+.persona { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.persona span { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+.persona span:nth-child(2) { background: var(--blue-soft); color: var(--blue); }
+.persona span:nth-child(3) { background: var(--green-soft); color: var(--green); }
+.persona span:nth-child(4) { background: var(--orange-soft); color: var(--orange); }
 .step .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .btn.tab { background: var(--c); color: #fff; font-size: 13.5px; padding: 8px 15px; }
 .btn.tab:hover { filter: brightness(1.1); }
@@ -128,6 +133,46 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .pill.beta { background: var(--orange-soft); color: var(--orange); }
 .pill.pp { background: var(--blue-soft); color: var(--blue); }
 .pill.ex { background: var(--navy-soft); color: var(--navy); }
+
+
+/* Data story flow */
+.flow { display: flex; align-items: stretch; gap: 6px; margin-top: 12px; }
+.fnode { flex: 1 1 0; min-width: 0; background: var(--c-soft); border-radius: 12px; padding: 14px 12px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.fnode .fi { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--c-fill, var(--c)); color: #fff; margin-bottom: 4px; }
+.fnode.c-orange .fi { color: var(--navy); }
+.fnode > b { font-size: 15px; color: var(--c); }
+.fnode small b { color: var(--ink); }
+.fnode small { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.flow .arr { display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.flow .arr .ic { width: 16px; height: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
+.stats > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; display: flex; align-items: baseline; gap: 6px; }
+.stats b { font-size: 19px; letter-spacing: -.01em; }
+.stats span { font-size: 13px; color: var(--ink-3); }
+.stats .mock { margin-left: auto; align-items: center; font-size: 13px; color: var(--ink-3); border-style: dashed; }
+@media (max-width: 860px) {
+  .flow { flex-direction: column; }
+  .flow .arr { transform: rotate(90deg); height: 14px; }
+  .stats .mock { margin-left: 0; }
+}
+
+
+/* Persona */
+.pers { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+.pers .who { background: var(--navy); color: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.pers .av { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; margin-bottom: 6px; }
+.pers .who b { font-size: 20px; letter-spacing: -.01em; }
+.pers .who small { color: #c9d6db; font-size: 13px; }
+.pers .col { border-radius: 12px; padding: 14px 16px; }
+.pers .yes { background: var(--green-soft); --k: var(--green); }
+.pers .no { background: var(--lava-soft); --k: var(--lava-ink); }
+.pers h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--k); display: flex; align-items: center; gap: 6px; }
+.pers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.pers li { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 500; }
+.pers li span { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--k); flex: none; }
+.pers li.n { color: var(--ink-2); }
+.goal { margin-top: 10px !important; font-size: 15px; }
+@media (max-width: 860px) { .pers { grid-template-columns: 1fr; } }
 
 /* Capability map */
 .capmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
@@ -272,10 +317,11 @@ const TERMS = {
 
 const CH = [
  { id: 'ch0', c: 'navy', icon: 'i-flag', k: 'Start', t: 'Before you start', d: 'Sign in, the data',
-   why: 'Two minutes to get into the workspace and meet the data.',
+   why: 'Two minutes to get into the workspace, meet the data and set the scene.',
    steps: [
     { t: 'Open the workspace and sign in', where: ['Open the workspace'], text: 'Use the button at the top of this page and sign in with your work email. You land on the Genie One home page.', docs: [['Access Genie One', 'genie-one/access-genie-one']] },
-    { t: 'The story of the data', text: 'A port-call cost platform. A <span class="term">port agent</span> quotes the costs of a call (<span class="term">PDA</span>), bills them after the call (<span class="term">FDA</span>), and analysts check every line before the payment goes out. 22 months of mock data, 420 port calls.' }
+    { t: 'The story of the data', flow: true },
+    { t: 'Who we are today', persona: true }
    ]},
  { id: 'ch1', c: 'blue', icon: 'i-one', k: 'Chapter 1', t: 'Land', d: 'Your home page',
    why: 'One page for everything that is shared with you: agents, dashboards, apps and data.',
@@ -396,6 +442,36 @@ const MORE = [
   ['Account-level Genie One', 'One view across all workspaces, showing only what is shared with you.', 'genie-one/']
 ];
 
+
+const FLOW = [
+  { c: 'blue', i: 'i-page', t: 'Quote', s: 'The <span class="term">port agent</span> sends a <span class="term">PDA</span> before the call' },
+  { c: 'navy', i: 'i-ship', t: 'Port call', s: 'The vessel calls the port: pilots, tugs, berth, port dues' },
+  { c: 'orange', i: 'i-file', t: 'Final bill', s: 'The agent bills the <span class="term">FDA</span>, with invoices as PDFs' },
+  { c: 'green', i: 'i-eye', t: 'Line check', s: 'Analysts compare every line with the quote and the <span class="term">benchmark</span>' },
+  { c: 'lava', i: 'i-check', t: 'Decision', s: '<b>Accept</b>, <b>review</b> or <b>dispute</b> each line, then pay or hold' }
+];
+const STATS = [['22', 'months'], ['420', 'port calls'], ['3,338', 'final bill lines'], ['72', 'PDF documents'], ['15', 'ports in 7 regions']];
+function flowH() {
+  return `<div class="flow">${FLOW.map((f, i) => `${i ? `<span class="arr">${ic('i-right')}</span>` : ''}<div class="fnode c-${f.c}"><span class="fi">${ic(f.i)}</span><b>${f.t}</b><small>${f.s}</small></div>`).join('')}</div>
+  <div class="stats">${STATS.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}<div class="mock">${ic('i-db', 'sm')}Mock data</div></div>`;
+}
+
+
+const PERSONA = {
+  who: 'Business users', sub: 'Sales, Port Analysis, Customer Success, Operations',
+  goal: 'We want to know how the business is performing, and what to do next.',
+  do: [['i-target', 'Know the business inside out'], ['i-chat', 'Ask in plain language'], ['i-check', 'Decide what to pay, dispute or negotiate']],
+  dont: [['i-code', 'Write SQL'], ['i-tag', 'Curate data or definitions'], ['i-branch', 'Build pipelines']]
+};
+function personaH() {
+  const li = (arr, cls) => arr.map(([i, t]) => `<li class="${cls}"><span>${ic(i, 'sm')}</span>${t}</li>`).join('');
+  return `<div class="pers">
+    <div class="who"><span class="av">${ic('i-users', 'lg')}</span><b>${PERSONA.who}</b><small>${PERSONA.sub}</small></div>
+    <div class="col yes"><h4>${ic('i-check', 'sm')}We do</h4><ul>${li(PERSONA.do, 'y')}</ul></div>
+    <div class="col no"><h4>${ic('i-alert', 'sm')}We don't</h4><ul>${li(PERSONA.dont, 'n')}</ul></div>
+  </div><p class="goal">${PERSONA.goal} The data team prepared the data, the definitions and the agents. <b>We just ask.</b></p>`;
+}
+
 /* ---------- render ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -416,7 +492,8 @@ function stepH(ch, s, i) {
     <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
-      ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.p ? promptH(s.p) : ''}
+      ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
+      ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
       ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
       ${s.note ? `<div class="note">${s.note}</div>` : ''}
       ${s.check ? `<details class="check"><summary>What you should see</summary><div class="a">${s.check}</div></details>` : ''}
