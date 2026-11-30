@@ -23,7 +23,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-body { overflow-x: hidden; overflow-wrap: anywhere; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+body { overflow-x: hidden; overflow-wrap: break-word; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: var(--blue); text-underline-offset: 3px; }
 .ic { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ic.sm { width: 15px; height: 15px; }
@@ -56,16 +56,23 @@ a { color: var(--blue); text-underline-offset: 3px; }
 .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 .facts span { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #e5ecef; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; }
 
-/* Storyline strip */
-.story { max-width: 1180px; margin: -26px auto 0; padding: 0 24px; position: relative; z-index: 2; }
-.strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; }
-.strip a { text-decoration: none; color: var(--ink); border-radius: 10px; padding: 10px 8px 9px; text-align: center; border-top: 3px solid var(--c); background: linear-gradient(var(--c-soft), var(--c-soft)) no-repeat 0 0 / 100% 0; transition: background-size .2s; }
-.strip a:hover { background-size: 100% 100%; }
-.strip .n { font-size: 11px; font-weight: 700; color: var(--c); letter-spacing: .06em; }
-.strip .t { display: block; font-weight: 700; font-size: 14px; line-height: 1.2; margin-top: 2px; }
-.strip .d { display: block; font-size: 11.5px; color: var(--ink-3); line-height: 1.3; margin-top: 3px; }
-.strip .bar { height: 4px; background: var(--line); border-radius: 4px; margin-top: 8px; overflow: hidden; }
-.strip .bar i { display: block; height: 100%; width: 0; background: var(--c); transition: width .3s; }
+/* Storyline: a journey line with one stop per chapter */
+.story { max-width: 1180px; margin: -34px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.journey { position: relative; display: flex; justify-content: space-between; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px 18px 16px; }
+.journey::before { content: ""; position: absolute; left: 56px; right: 56px; top: 47px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--navy), var(--blue), var(--green-fill), var(--orange-fill), var(--lava), var(--blue), var(--green-fill), var(--orange-fill), var(--lava), var(--blue), var(--navy)); opacity: .35; }
+.stop { --p: 0%; position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--ink); padding: 0 2px; }
+.stop .ring { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c-fill, var(--c)) var(--p), var(--line) 0); transition: transform .15s; }
+.stop .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--c-fill, var(--c)); color: #fff; border: 3px solid var(--surface); }
+.stop.c-orange .dot { color: var(--navy); }
+.stop .dot .ic { width: 21px; height: 21px; }
+.stop:hover .ring { transform: translateY(-3px); }
+.stop .n { margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--c); }
+.stop .t { font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; margin-top: 1px; }
+.stop.full .dot::after { content: ""; position: absolute; }
+.stop .ok { position: absolute; top: -2px; left: calc(50% + 14px); width: 18px; height: 18px; border-radius: 50%; background: var(--green-fill); color: #fff; display: none; place-items: center; border: 2px solid var(--surface); }
+.stop .ok .ic { width: 10px; height: 10px; stroke-width: 3; }
+.stop.full .ok { display: grid; }
 
 /* Layout */
 main { max-width: 1180px; margin: 0 auto; padding: 34px 24px 60px; }
@@ -144,6 +151,9 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .tile b { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tile p { margin: 4px 0 8px; color: var(--ink-2); font-size: 14px; }
 .tile a { font-size: 13px; }
+.tile .ib.brand { background: #fff; border: 1px solid var(--line); }
+.tile .ib.brand svg { width: 24px; height: 24px; }
+.tiles.any { grid-template-columns: repeat(5, 1fr); }
 .tiles.more { grid-template-columns: repeat(3, 1fr); }
 
 /* Back to top */
@@ -169,18 +179,20 @@ footer a:hover { color: var(--lava-ink); }
 
 @media (max-width: 1520px) { .top nav { display: none; } .top .btn.lava { margin-left: auto; } }
 @media (max-width: 980px) {
-  .strip { grid-template-columns: repeat(5, 1fr); }
-  .tiles.more { grid-template-columns: 1fr 1fr; }
+  .tiles.more, .tiles.any { grid-template-columns: 1fr 1fr; }
+  .journey { flex-wrap: wrap; justify-content: center; row-gap: 16px; }
+  .journey::before { display: none; }
+  .stop { flex: 0 0 16%; }
   .capmap { grid-template-columns: 1fr 1fr; }
   .tiles { grid-template-columns: 1fr 1fr; }
   .top nav { display: none; }
 }
 @media (max-width: 640px) {
-  .strip { grid-template-columns: repeat(2, 1fr); }
+  .stop { flex: 0 0 30%; }
   .hero h1 { font-size: 34px; }
   .steps, .tiles, .tabs { margin-left: 0; }
   .sec-why { margin-left: 0; }
-  .capmap, .tiles, .tiles.more { grid-template-columns: 1fr; }
+  .capmap, .tiles, .tiles.more, .tiles.any { grid-template-columns: 1fr; }
   .capmap, .legend, h3.more-h { margin-left: 0 !important; }
   .top .brand > span:last-child { display: none; }
   .prompt { flex-direction: column; }
@@ -243,6 +255,8 @@ footer a:hover { color: var(--lava-ink); }
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2h.01"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16v4"/></symbol>
+<symbol id="i-memory" viewBox="0 0 24 24"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/><path d="M12 7.5l.9 1.9 2 .3-1.45 1.4.35 2-1.8-1-1.8 1 .35-2L9.1 9.7l2-.3z"/></symbol>
 </svg>
 
 <header class="top"><div class="in">
@@ -273,7 +287,7 @@ footer a:hover { color: var(--lava-ink); }
   <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><use href="#i-one"/></svg>
 </div></section>
 
-<div class="story"><div class="strip" id="strip"></div></div>
+<div class="story"><nav class="journey" id="strip" aria-label="Storyline"></nav></div>
 
 <main id="main"></main>
 <a class="totop" id="totop" href="#top" aria-label="Back to the top"><svg class="ic"><use href="#i-up"/></svg></a>
@@ -351,45 +365,51 @@ const CH = [
     { t: 'Find the slow agents', where: ['Search bar', 'DA operations'], p: 'Which port agents take longest to send the FDA after sailing?', check: 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).' },
     { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'Click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'This dashboard uses the DA audit agent, so dashboard filters do not carry into the chat: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
    ]},
- { id: 'ch5', c: 'blue', icon: 'i-skill', k: 'Chapter 5', t: 'Make it yours', d: 'Memory and skills',
-   why: 'Memory for what you always say, skills for what you always do.',
+ { id: 'ch5', c: 'blue', icon: 'i-memory', k: 'Chapter 5', t: 'Ask Genie to remember', d: 'Memory, past chats',
+   why: 'Tell Genie once what you always say, and it uses it in every new chat, only for you.',
    steps: [
     { t: 'Tell Genie what to remember', p: 'Remember that I work on Rotterdam and Antwerp, and I want amounts in EUR thousands.', check: 'Genie One saves the memory, only for you.', docs: [['Personalize Genie One', 'genie-one/personalization']] },
-    { t: 'See it used', where: ['New chat'], p: 'Which port agents billed most above the quote?', text: 'You did not name a port. Thumbs up or down on the memory citation tells Genie if it was right. Genie One also recalls your past conversations.', check: 'An answer for Rotterdam and Antwerp, in EUR thousands, citing your memory.' },
+    { t: 'See it used', where: ['New chat'], p: 'Which port agents billed most above the quote?', text: 'You did not name a port. Thumbs up or down on the memory citation tells Genie if it was right. Genie One also recalls your past conversations.', check: 'An answer for Rotterdam and Antwerp, in EUR thousands, citing your memory.' }
+   ]},
+ { id: 'ch6', c: 'green', icon: 'i-skill', k: 'Chapter 6', t: 'Skills', d: 'Team recipes',
+   why: 'A skill is what you always do, written once: every review comes out the same, for everyone.',
+   steps: [
     { t: 'Run a team skill', p: '/customer-review Atlas Ocean Transport', text: 'A <span class="term">skill</span> is a recipe the team wrote once, so every customer review looks the same.', check: 'A one-page review: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught (57 lines to dispute), ~EUR 186k savings found against benchmarks, FDA turnaround slightly better than the platform average, and next steps.', docs: [['Skills', 'genie-one/skills']] },
     { t: 'Read the recipe', where: ['Customizations', 'Skills', 'customer-review'], text: 'It is a text file: which metric views, which blocks, which format. Change the file, and every review changes.' },
     { t: 'Create your own skill by asking', p: 'Create a skill that drafts a polite dispute email to a port agent for the lines of one port call with verdict OVER_QUOTE, citing the invoice page.', text: 'Your skills are private until you share them.', check: 'A new skill under <b>Customizations</b> &gt; <b>Skills</b>. Try it on port call 20217.' }
    ]},
- { id: 'ch6', c: 'green', icon: 'i-page', k: 'Chapter 6', t: 'Create and share', d: 'Docs, slides, agents',
-   why: 'From an answer to something your manager or your customer can read.',
+ { id: 'ch7', c: 'orange', icon: 'i-page', k: 'Chapter 7', t: 'Draft Documents and Collaborate', d: 'Docs, slides, Pages',
+   why: 'From an answer to something your manager or your customer can read, and business knowledge the whole team shares.',
    steps: [
     { t: 'Draft a document', p: 'Draft a document from this customer review for the customer.', text: 'Run it in the same chat as the customer review.', check: 'A document in a pane next to the chat: edit it, comment on it, see version history. Numbers keep their citations.', docs: [['Documents', 'genie-one/documents']] },
     { t: 'Build a slide deck', pill: 'beta', pillT: 'Beta', p: 'Make a 3-slide deck from this for a quarterly business review.', text: 'Open it with <b>Present</b>. While presenting, <b>Ask Genie</b> about any chart or number.', check: 'A deck under <b>My stuff</b>. Its data is a snapshot from when it was built.', docs: [['Slides', 'genie-one/slides'], ['Artifacts', 'genie-one/artifacts']] },
     { t: 'Share the conversation', where: ['Share', 'Share chat'], text: 'Add a colleague and <b>Copy link</b>. They see the whole chat, including later messages. A deck is shared separately, from its own <b>Share</b>.', docs: [['Share a chat', 'genie-one/chat']] },
-    { t: 'Turn a good chat into an agent', where: ['Under an answer', '...', 'Create Agent'], text: 'When a conversation is worth keeping, it becomes a Genie Agent with its context. Or ask:', p: 'Save this conversation as an agent for over-invoicing in Rotterdam.', check: 'A new Genie Agent. Open it in the workspace to refine its instructions and data.', docs: [['Create an agent from chat', 'genie-one/create-agent-from-chat']] }
+    { t: 'Turn a good chat into an agent', where: ['Under an answer', '...', 'Create Agent'], text: 'When a conversation is worth keeping, it becomes a Genie Agent with its context. Or ask:', p: 'Save this conversation as an agent for over-invoicing in Rotterdam.', check: 'A new Genie Agent. Open it in the workspace to refine its instructions and data.', docs: [['Create an agent from chat', 'genie-one/create-agent-from-chat']] },
+    { t: 'Exercise: propose a missing Page', ex: true, where: ['Discover', 'Pages', 'Create page'], text: 'Terms like <b>Husbandry</b> or <b>Cash to master</b> have no Page yet. Write a short definition with synonyms in the right domain and <b>Save as draft</b>. A curator reviews and publishes it.', check: 'Your draft under <b>Show drafts</b>. On an existing Page, <b>Suggest edits</b> proposes a change instead.', docs: [['Pages', 'uc-semantics/pages']] }
    ]},
- { id: 'ch7', c: 'orange', icon: 'i-clock', k: 'Chapter 7', t: 'Automate', d: 'Scheduled tasks',
+ { id: 'ch8', c: 'lava', icon: 'i-clock', k: 'Chapter 8', t: 'Schedule and automate', d: 'Scheduled tasks',
    why: 'Now it runs without you.',
    steps: [
     { t: 'Schedule a weekly report', p: 'Every Monday at 8:00, send me the lines to dispute from last week, by port agent.', check: 'A task under <b>Schedules</b>. Each run posts the result in a chat thread and emails it to you with a PDF.', docs: [['Scheduled tasks', 'genie-one/scheduled-tasks']] },
     { t: 'Run it now', where: ['Schedules', 'your task', 'Run now'], text: 'No need to wait for Monday. Edit the title, instructions or time zone in the same place.' },
     { t: 'Create one by hand', where: ['Schedules', 'Create in chat', 'Create manually'], text: 'Fill <b>Title</b>, <b>Instructions</b> and <b>Schedule</b>. A skill works here too, for example a monthly <code>/customer-review</code>.' }
    ]},
- { id: 'ch8', c: 'lava', icon: 'i-upload', k: 'Chapter 8', t: 'Bring your own', d: 'Files and new Pages',
-   why: 'Combine your own file with the governed data, and add the business knowledge that is still missing.',
+ { id: 'ch9', c: 'blue', icon: 'i-upload', k: 'Chapter 9', t: 'Bring your own file', d: 'Upload and combine',
+   why: 'Combine your own file with the governed data, in the same chat.',
    steps: [
-    { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a> (planned calls per port next quarter), add it to a chat, then ask:', p: 'Using the uploaded file, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] },
-    { t: 'Exercise: propose a missing Page', ex: true, where: ['Discover', 'Pages', 'Create page'], text: 'Terms like <b>Husbandry</b> or <b>Cash to master</b> have no Page yet. Write a short definition with synonyms in the right domain and <b>Save as draft</b>. A curator reviews and publishes it.', check: 'Your draft under <b>Show drafts</b>. On an existing Page, <b>Suggest edits</b> proposes a change instead.', docs: [['Pages', 'uc-semantics/pages']] }
+    { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a> (planned calls per port next quarter), add it to a chat, then ask:', p: 'Using the uploaded file, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] }
    ]},
- { id: 'ch9', c: 'navy', icon: 'i-live', k: 'Chapter 9', t: 'Anywhere', d: 'Phone, desktop, Slack',
+ { id: 'ch10', c: 'navy', icon: 'i-live', k: 'Chapter 10', t: 'Anywhere', d: 'Phone, desktop, Slack, Teams',
    why: 'The same Genie and the same permissions, where people already work.', tiles: true }
 ];
 
+const BRANDS = {"chrome": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 48 48\"><defs><linearGradient id=\"chrome-a\" x1=\"3.2173\" y1=\"15\" x2=\"44.7812\" y2=\"15\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#d93025\"/><stop offset=\"1\" stop-color=\"#ea4335\"/></linearGradient><linearGradient id=\"chrome-b\" x1=\"20.7219\" y1=\"47.6791\" x2=\"41.5039\" y2=\"11.6837\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#fcc934\"/><stop offset=\"1\" stop-color=\"#fbbc04\"/></linearGradient><linearGradient id=\"chrome-c\" x1=\"26.5981\" y1=\"46.5015\" x2=\"5.8161\" y2=\"10.506\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" stop-color=\"#1e8e3e\"/><stop offset=\"1\" stop-color=\"#34a853\"/></linearGradient></defs><circle cx=\"24\" cy=\"23.9947\" r=\"12\" style=\"fill:#fff\"/><path d=\"M3.2154,36A24,24,0,1,0,12,3.2154,24,24,0,0,0,3.2154,36ZM34.3923,18A12,12,0,1,1,18,13.6077,12,12,0,0,1,34.3923,18Z\" style=\"fill:none\"/><path d=\"M24,12H44.7812a23.9939,23.9939,0,0,0-41.5639.0029L13.6079,30l.0093-.0024A11.9852,11.9852,0,0,1,24,12Z\" style=\"fill:url(#chrome-a)\"/><circle cx=\"24\" cy=\"24\" r=\"9.5\" style=\"fill:#1a73e8\"/><path d=\"M34.3913,30.0029,24.0007,48A23.994,23.994,0,0,0,44.78,12.0031H23.9989l-.0025.0093A11.985,11.985,0,0,1,34.3913,30.0029Z\" style=\"fill:url(#chrome-b)\"/><path d=\"M13.6086,30.0031,3.218,12.006A23.994,23.994,0,0,0,24.0025,48L34.3931,30.0029l-.0067-.0068a11.9852,11.9852,0,0,1-20.7778.007Z\" style=\"fill:url(#chrome-c)\"/></svg>", "slack": "<svg viewBox=\"0 0 127 127\" xmlns=\"http://www.w3.org/2000/svg\">\n  <path d=\"M27.2 80c0 7.3-5.9 13.2-13.2 13.2C6.7 93.2.8 87.3.8 80c0-7.3 5.9-13.2 13.2-13.2h13.2V80zm6.6 0c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2v33c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V80z\" fill=\"#E01E5A\"/>\n  <path d=\"M47 27c-7.3 0-13.2-5.9-13.2-13.2C33.8 6.5 39.7.6 47 .6c7.3 0 13.2 5.9 13.2 13.2V27H47zm0 6.7c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H13.9C6.6 60.1.7 54.2.7 46.9c0-7.3 5.9-13.2 13.2-13.2H47z\" fill=\"#36C5F0\"/>\n  <path d=\"M99.9 46.9c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V46.9zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.8C66.9 6.5 72.8.6 80.1.6c7.3 0 13.2 5.9 13.2 13.2v33.1z\" fill=\"#2EB67D\"/>\n  <path d=\"M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z\" fill=\"#ECB22E\"/>\n</svg>", "teams": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"4 4 36 38\"><path fill=\"url(#teams-a)\" d=\"M21.9999 20h12c3.3137 0 6 2.6863 6 6v10c0 3.3137-2.6863 6-6 6s-6-2.6863-6-6V26c0-3.3137-2.6863-6-6-6\"/><path fill=\"url(#teams-b)\" d=\"M7.99988 24c0-3.3137 2.68632-6 6.00002-6h8c3.3137 0 6 2.6863 6 6v12c0 3.3137 2.6863 6 6 6l-16.0001-.0001c-5.5228 0-9.99992-4.4771-9.99992-10z\"/><path fill=\"url(#teams-c)\" fill-opacity=\".7\" d=\"M7.99988 24c0-3.3137 2.68632-6 6.00002-6h8c3.3137 0 6 2.6863 6 6v12c0 3.3137 2.6863 6 6 6l-16.0001-.0001c-5.5228 0-9.99992-4.4771-9.99992-10z\"/><path fill=\"url(#teams-d)\" fill-opacity=\".7\" d=\"M7.99988 24c0-3.3137 2.68632-6 6.00002-6h8c3.3137 0 6 2.6863 6 6v12c0 3.3137 2.6863 6 6 6l-16.0001-.0001c-5.5228 0-9.99992-4.4771-9.99992-10z\"/><path fill=\"url(#teams-e)\" d=\"M32.9999 18c2.7614 0 5-2.2386 5-5s-2.2386-5-5-5-5 2.2386-5 5 2.2386 5 5 5\"/><path fill=\"url(#teams-f)\" fill-opacity=\".46\" d=\"M32.9999 18c2.7614 0 5-2.2386 5-5s-2.2386-5-5-5-5 2.2386-5 5 2.2386 5 5 5\"/><path fill=\"url(#teams-g)\" fill-opacity=\".4\" d=\"M32.9999 18c2.7614 0 5-2.2386 5-5s-2.2386-5-5-5-5 2.2386-5 5 2.2386 5 5 5\"/><path fill=\"url(#teams-h)\" d=\"M17.9999 16c3.3137 0 6-2.6863 6-6 0-3.31371-2.6863-6-6-6s-6 2.68629-6 6c0 3.3137 2.6863 6 6 6\"/><path fill=\"url(#teams-i)\" fill-opacity=\".6\" d=\"M17.9999 16c3.3137 0 6-2.6863 6-6 0-3.31371-2.6863-6-6-6s-6 2.68629-6 6c0 3.3137 2.6863 6 6 6\"/><path fill=\"url(#teams-j)\" fill-opacity=\".5\" d=\"M17.9999 16c3.3137 0 6-2.6863 6-6 0-3.31371-2.6863-6-6-6s-6 2.68629-6 6c0 3.3137 2.6863 6 6 6\"/><rect width=\"16\" height=\"16\" x=\"4\" y=\"23\" fill=\"url(#teams-k)\" rx=\"3.25\"/><rect width=\"16\" height=\"16\" x=\"4\" y=\"23\" fill=\"url(#teams-l)\" fill-opacity=\".7\" rx=\"3.25\"/><path fill=\"#fff\" d=\"M15.4792 28.1054h-2.4471v7.466h-2.0648v-7.466H8.52014v-1.6768h6.95906z\"/><defs><radialGradient id=\"teams-a\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"matrix(13.4784 0 0 33.2694 39.7967 22.1739)\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#a98aff\"/><stop offset=\".14\" stop-color=\"#8c75ff\"/><stop offset=\".565\" stop-color=\"#5f50e2\"/><stop offset=\".9\" stop-color=\"#3c2cb8\"/></radialGradient><radialGradient id=\"teams-b\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(68.1539 -7.71566095 14.71355834)scale(32.752 33.1231)\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#85c2ff\"/><stop offset=\".69\" stop-color=\"#7588ff\"/><stop offset=\"1\" stop-color=\"#6459fe\"/></radialGradient><radialGradient id=\"teams-d\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(113.326 8.09285255 17.64474501)scale(19.2186 15.4273)\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#bd96ff\"/><stop offset=\".686685\" stop-color=\"#bd96ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"teams-e\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"matrix(0 -10 12.6216 0 32.9999 11.5714)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".268201\" stop-color=\"#6868f7\"/><stop offset=\"1\" stop-color=\"#3923b1\"/></radialGradient><radialGradient id=\"teams-f\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(40.0516 -.03068196 44.8729095)scale(7.14629 10.3363)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".270711\" stop-color=\"#a1d3ff\"/><stop offset=\".813393\" stop-color=\"#a1d3ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"teams-g\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(-41.6581 32.11799918 -43.41948423)scale(8.51275 20.8824)\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#e3acfd\"/><stop offset=\".816041\" stop-color=\"#9fa2ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"teams-h\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"matrix(0 -12 15.146 0 17.9999 8.28571)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".268201\" stop-color=\"#8282ff\"/><stop offset=\"1\" stop-color=\"#3923b1\"/></radialGradient><radialGradient id=\"teams-i\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(40.0516 -3.15465147 21.41641466)scale(8.57554 12.4035)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".270711\" stop-color=\"#a1d3ff\"/><stop offset=\".813393\" stop-color=\"#a1d3ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"teams-j\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(-41.6581 20.38180375 -26.51566158)scale(10.2153 25.0589)\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#e3acfd\"/><stop offset=\".816041\" stop-color=\"#9fa2ff\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"teams-k\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"rotate(45 -25.76345597 16.32842712)scale(22.6274)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".046875\" stop-color=\"#688eff\"/><stop offset=\".946875\" stop-color=\"#230f94\"/></radialGradient><radialGradient id=\"teams-l\" cx=\"0\" cy=\"0\" r=\"1\" gradientTransform=\"matrix(0 11.2 -13.0702 0 12 32.6)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".570647\" stop-color=\"#6965f6\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#8f8fff\"/></radialGradient><linearGradient id=\"teams-c\" x1=\"20.5936\" x2=\"20.5936\" y1=\"18\" y2=\"42\" gradientUnits=\"userSpaceOnUse\"><stop offset=\".801159\" stop-color=\"#6864f6\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#5149de\"/></linearGradient></defs></svg>"};
 const ANY = [
   { icon: 'i-phone', t: 'Mobile app', d: 'iOS and Android: chat, dashboards, apps and schedules. Sign in with <b>Enter workspace link</b>.', l: 'genie-one/mobile' },
-  { icon: 'i-dev', t: 'Desktop app', d: 'A native app for Genie One without a browser.', l: 'genie-one/desktop' },
-  { icon: 'i-frame', t: 'Chrome new tab', pill: 'beta', d: 'Every new Chrome tab opens Genie One, one click to a question.', l: 'genie-one/chrome-extension' },
-  { icon: 'i-hash', t: 'Slack', d: 'Mention @Genie in a channel or DM the app. Channel owners can pin a Genie Agent.', l: 'genie-one/genie-slack/' }
+  { icon: 'i-monitor', t: 'Desktop app', d: 'A native app for macOS and Windows, without a browser.', l: 'genie-one/desktop' },
+  { brand: 'chrome', t: 'Chrome new tab', pill: 'beta', d: 'Every new Chrome tab opens Genie One, one click to a question.', l: 'genie-one/chrome-extension' },
+  { brand: 'slack', t: 'Slack', d: 'Mention @Genie in a channel or DM the app. Channel owners can pin a Genie Agent.', l: 'genie-one/genie-slack/' },
+  { brand: 'teams', t: 'Microsoft Teams', d: 'Mention @Databricks Genie in a channel or group chat, or message the app. A Genie Agent can be pinned to a chat or channel.', l: 'integrations/msft-teams' }
 ];
 
 const TRACKS = [
@@ -413,11 +433,11 @@ const TRACKS = [
 
 const CAPS = [
   { c: 'blue', icon: 'i-one', t: 'Land and find', items: [['Branded home page', 'ch1'], ['For you and favorites', 'ch1'], ['Search', 'ch1'], ['Discover', 'ch2'], ['Domains', 'ch2', 'pp'], ['Pages', 'ch2', 'beta'], ['Certified assets', 'ch2'], ['Request access', 'ch2']] },
-  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch8']] },
+  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch9']] },
   { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['Pick an agent', 'ch4'], ['Ask Genie on dashboards', 'ch4']] },
-  { c: 'blue', icon: 'i-skill', t: 'Make it yours', items: [['Memory', 'ch5'], ['Past conversations', 'ch5'], ['Team skills', 'ch5'], ['Your own skills', 'ch5']] },
-  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Agent from a chat', 'ch6'], ['Scheduled tasks', 'ch7'], ['Draft a Page', 'ch8']] },
-  { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch9'], ['Desktop', 'ch9'], ['Chrome new tab', 'ch9', 'beta'], ['Slack', 'ch9']] }
+  { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch5'], ['Past conversations', 'ch5'], ['Team skills', 'ch6'], ['Your own skills', 'ch6']] },
+  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch7'], ['Slides', 'ch7', 'beta'], ['Share a chat', 'ch7'], ['Agent from a chat', 'ch7'], ['Draft a Page', 'ch7'], ['Scheduled tasks', 'ch8']] },
+  { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch10'], ['Desktop', 'ch10'], ['Chrome new tab', 'ch10', 'beta'], ['Slack', 'ch10'], ['Microsoft Teams', 'ch10']] }
 ];
 
 const MORE = [
@@ -459,7 +479,7 @@ function chapterH(ch) {
   const head = `<div class="sec-h"><span class="num">${ic(ch.icon, 'lg')}</span><div><div class="k">${ch.k}</div><h2>${ch.t}</h2></div></div>
     <p class="sec-why">${ch.why}</p>`;
   if (ch.tiles) {
-    return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="tiles">${ANY.map(a => `<div class="tile"><div class="ib">${ic(a.icon)}</div>
+    return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="tiles any">${ANY.map(a => `<div class="tile"><div class="ib${a.brand ? ' brand' : ''}">${a.brand ? BRANDS[a.brand] : ic(a.icon)}</div>
       <b>${a.t}${pillH(a.pill)}</b><p>${a.d}</p><a href="${D}${a.l}" target="_blank" rel="noopener">Docs</a></div>`).join('')}</div></section>`;
   }
   return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="steps">${ch.steps.map((s, i) => stepH(ch, s, i)).join('')}</div></section>`;
@@ -485,8 +505,9 @@ function capsH() {
 }
 
 const STORY = CH;
-$('#strip').innerHTML = STORY.map((ch, i) => `<a href="#${ch.id}" class="c-${ch.c}" data-ch="${ch.id}"><span class="n">${i ? String(i).padStart(2, '0') : 'GO'}</span>
-  <span class="t">${ch.t}</span><span class="d">${ch.d}</span><span class="bar"><i></i></span></a>`).join('');
+$('#strip').innerHTML = STORY.map((ch, i) => `<a href="#${ch.id}" class="stop c-${ch.c}" data-ch="${ch.id}" title="${ch.t}: ${ch.d}">
+  <span class="ring"><span class="dot">${ic(ch.icon)}</span></span><span class="ok">${ic('i-check')}</span>
+  <span class="n">${i ? String(i).padStart(2, '0') : 'START'}</span><span class="t">${ch.t}</span></a>`).join('');
 $('#topnav').innerHTML = STORY.slice(1).map(ch => `<a href="#${ch.id}" class="c-${ch.c}">${ch.t}</a>`).join('') + '<a href="#tracks" class="c-green">Tracks</a>';
 $('#main').innerHTML = CH.slice(0, 5).map(chapterH).join('') + tracksH() + CH.slice(5).map(chapterH).join('') + capsH();
 
@@ -506,9 +527,11 @@ function showTerm(el) {
 
 function progress() {
   STORY.forEach(ch => {
-    const all = document.querySelectorAll(`#${ch.id} .step`), done = document.querySelectorAll(`#${ch.id} .step.done`);
-    const bar = document.querySelector(`#strip a[data-ch="${ch.id}"] .bar i`);
-    if (bar) bar.style.width = all.length ? (100 * done.length / all.length) + '%' : '0';
+    const all = document.querySelectorAll(`#${ch.id} .step`).length, done = document.querySelectorAll(`#${ch.id} .step.done`).length;
+    const stop = document.querySelector(`#strip a[data-ch="${ch.id}"]`);
+    if (!stop) return;
+    stop.style.setProperty('--p', all ? (100 * done / all) + '%' : '0%');
+    stop.classList.toggle('full', all > 0 && done === all);
   });
 }
 progress();

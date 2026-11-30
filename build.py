@@ -16,7 +16,9 @@ lamp = (ROOT / "assets/genie.svg").read_text()
 
 dbx = re.sub(r"<svg ", '<svg class="dbx" aria-label="Databricks" ', dbx.strip(), count=1)
 lamp = re.sub(r"<svg ", '<svg class="gl" aria-label="Genie" ', lamp.strip(), count=1)
-out = (src.replace("{{SPRITE}}", sprite).replace("{{DBX_LOGO}}", dbx).replace("{{GENIE_LAMP}}", lamp)
+import json
+brands = {f.stem: f.read_text().strip() for f in sorted((ROOT / "assets/brands").glob("*.svg"))}
+out = (src.replace("{{BRANDS_JSON}}", json.dumps(brands)).replace("{{SPRITE}}", sprite).replace("{{DBX_LOGO}}", dbx).replace("{{GENIE_LAMP}}", lamp)
        .replace("{{WORKSPACE_URL}}", ws))
 
 problems = []
