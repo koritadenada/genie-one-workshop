@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Genie builders session: from tables to a trusted agent</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f9f8f6; --surface: #fff; --ink: #1b3139; --ink-2: #4a5b62; --ink-3: #7b8a90; --line: #e6e3dd;
+  --lava: #ff3621; --lava-ink: #c8260f; --lava-soft: #ffece9;
+  --blue: #2272b4; --blue-soft: #e6f0f9;
+  --green: #007a52; --green-fill: #00a972; --green-soft: #e3f5ee;
+  --orange: #b26b00; --orange-fill: #ffab00; --orange-soft: #fff4dc;
+  --navy: #1b3139; --navy-soft: #e8ecee;
+  --radius: 14px; --shadow: 0 1px 2px rgba(27,49,57,.05), 0 6px 22px rgba(27,49,57,.06);
+  --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { overflow-x: hidden; overflow-wrap: break-word; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); text-underline-offset: 3px; }
+.ic { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 15px; height: 15px; }
+.ic.lg { width: 26px; height: 26px; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 14px; }
+.brand { white-space: nowrap; flex: none; display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.brand .dbx { width: 26px; height: 29px; }
+.brand .sep { width: 1px; height: 22px; background: var(--line); }
+.brand .gl { width: 26px; height: 26px; }
+.top nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.top nav a { font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.top nav a:hover, .top nav a.on { background: var(--c-soft, var(--navy-soft)); color: var(--c, var(--ink)); }
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--sans); border-radius: 999px; padding: 9px 16px; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn.lava { background: var(--lava); color: #fff; }
+.btn.lava:hover { background: var(--lava-ink); }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+
+/* Hero */
+.hero { background: var(--navy); color: #fff; overflow: hidden; position: relative; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 56px 24px 44px; position: relative; z-index: 1; }
+.hero .kick { color: #ff9a8a; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.hero h1 { font-size: 46px; line-height: 1.08; letter-spacing: -.025em; margin: 12px 0 12px; max-width: 760px; }
+.hero p.lede { font-size: 19px; color: #c9d6db; max-width: 700px; margin: 0 0 26px; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.hero .cta .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+.hero .lamp { position: absolute; right: -40px; top: 10px; width: 420px; height: 420px; opacity: .1; z-index: 0; }
+.facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.facts span { display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #e5ecef; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; }
+
+/* Storyline: a journey line with one stop per chapter */
+.story { max-width: 1180px; margin: -34px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+.journey { position: relative; display: flex; justify-content: space-between; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px 18px 16px; }
+.journey::before { content: ""; position: absolute; left: 56px; right: 56px; top: 47px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--navy), var(--blue), var(--green-fill), var(--orange-fill), var(--lava), var(--blue), var(--green-fill), var(--orange-fill), var(--lava), var(--blue), var(--navy)); opacity: .35; }
+.stop { --p: 0%; position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--ink); padding: 0 2px; }
+.stop .ring { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c-fill, var(--c)) var(--p), var(--line) 0); transition: transform .15s; }
+.stop .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--c-fill, var(--c)); color: #fff; border: 3px solid var(--surface); }
+.stop.c-orange .dot { color: var(--navy); }
+.stop .dot .ic { width: 21px; height: 21px; }
+.stop:hover .ring { transform: translateY(-3px); }
+.stop .n { margin-top: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--c); }
+.stop .t { font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; margin-top: 1px; }
+.stop.full .dot::after { content: ""; position: absolute; }
+.stop .ok { position: absolute; top: -2px; left: calc(50% + 14px); width: 18px; height: 18px; border-radius: 50%; background: var(--green-fill); color: #fff; display: none; place-items: center; border: 2px solid var(--surface); }
+.stop .ok .ic { width: 10px; height: 10px; stroke-width: 3; }
+.stop.full .ok { display: grid; }
+
+/* Layout */
+main { max-width: 1180px; margin: 0 auto; padding: 34px 24px 60px; }
+.sec-h { display: flex; align-items: center; gap: 14px; margin: 46px 0 6px; }
+.sec-h .num { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; background: var(--c); color: #fff; flex: none; }
+.sec-h .num.orange { color: var(--navy); }
+.sec-h h2 { margin: 0; font-size: 30px; letter-spacing: -.02em; line-height: 1.1; }
+.sec-h .k { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.sec-why { color: var(--ink-2); font-size: 17px; margin: 4px 0 18px 62px; max-width: 820px; }
+.chapter { --c: var(--navy); --c-soft: var(--navy-soft); }
+.c-blue { --c: var(--blue); --c-soft: var(--blue-soft); }
+.c-green { --c: var(--green); --c-soft: var(--green-soft); --c-fill: var(--green-fill); }
+.c-orange { --c: var(--orange); --c-soft: var(--orange-soft); --c-fill: var(--orange-fill); }
+.c-lava { --c: var(--lava-ink); --c-soft: var(--lava-soft); --c-fill: var(--lava); }
+.c-navy { --c: var(--navy); --c-soft: var(--navy-soft); }
+.c-orange .sec-h .num { background: var(--orange-fill); color: var(--navy); }
+.c-green .sec-h .num { background: var(--green-fill); }
+.c-lava .sec-h .num { background: var(--lava); }
+
+.steps { display: grid; gap: 12px; margin-left: 62px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px 14px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 14px; border-left: 4px solid var(--c); }
+.step.done { opacity: .62; }
+.chk { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); background: var(--surface); cursor: pointer; display: grid; place-items: center; color: transparent; padding: 0; margin-top: 1px; }
+.chk:hover { border-color: var(--c); }
+.step.done .chk { background: var(--c); border-color: var(--c); color: #fff; }
+.step h3 { margin: 0; font-size: 17.5px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.step .sid { color: var(--c); font-weight: 700; font-size: 13px; }
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; font-size: 13px; }
+.where b { font-weight: 600; background: var(--c-soft); color: var(--c); padding: 2px 9px; border-radius: 6px; }
+.where .ic { color: var(--ink-3); width: 13px; height: 13px; }
+.step p { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
+.prompt { margin-top: 10px; display: flex; align-items: stretch; border: 1px solid color-mix(in srgb, var(--c) 28%, var(--line)); border-radius: 11px; overflow: hidden; background: color-mix(in srgb, var(--c-soft) 55%, #fff); }
+.prompt .q { flex: 1; padding: 11px 14px; font-size: 15.5px; font-weight: 500; color: var(--ink); }
+.prompt .q .lbl { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--c); margin-bottom: 1px; }
+.copy { border: 0; border-left: 1px solid color-mix(in srgb, var(--c) 22%, var(--line)); background: transparent; color: var(--c); font: 600 13px var(--sans); padding: 0 16px; cursor: pointer; display: flex; align-items: center; gap: 6px; min-width: 96px; justify-content: center; }
+.copy:hover { background: var(--c-soft); }
+.copy.ok { background: var(--c); color: #fff; }
+details.check { margin-top: 10px; font-size: 14.5px; }
+details.check summary { cursor: pointer; color: var(--ink-3); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+details.check summary::-webkit-details-marker { display: none; }
+details.check summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin-right: 2px; }
+details.check[open] summary::before { transform: rotate(45deg); }
+details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; background: var(--bg); border: 1px dashed var(--line); color: var(--ink); }
+.foot-links { margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.foot-links a { color: var(--ink-3); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
+.foot-links a:hover { color: var(--c); }
+.persona { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.persona span { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+.persona span:nth-child(2) { background: var(--blue-soft); color: var(--blue); }
+.persona span:nth-child(3) { background: var(--green-soft); color: var(--green); }
+.persona span:nth-child(4) { background: var(--orange-soft); color: var(--orange); }
+.step .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.btn.tab { background: var(--c); color: #fff; font-size: 13.5px; padding: 8px 15px; }
+.btn.tab:hover { filter: brightness(1.1); }
+.note { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); background: var(--orange-soft); border-radius: 8px; padding: 6px 10px; }
+
+.pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; }
+.pill.beta { background: var(--orange-soft); color: var(--orange); }
+.pill.pp { background: var(--blue-soft); color: var(--blue); }
+.pill.ex { background: var(--navy-soft); color: var(--navy); }
+
+
+/* Data story flow */
+.flow { display: flex; align-items: stretch; gap: 6px; margin-top: 12px; }
+.fnode { flex: 1 1 0; min-width: 0; background: var(--c-soft); border-radius: 12px; padding: 14px 12px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.fnode .fi { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--c-fill, var(--c)); color: #fff; margin-bottom: 4px; }
+.fnode.c-orange .fi { color: var(--navy); }
+.fnode > b { font-size: 15px; color: var(--c); }
+.fnode small b { color: var(--ink); }
+.fnode small { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.flow .arr { display: grid; place-items: center; color: var(--ink-3); flex: none; }
+.flow .arr .ic { width: 16px; height: 16px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: stretch; }
+.stats > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; display: flex; align-items: baseline; gap: 6px; }
+.stats b { font-size: 19px; letter-spacing: -.01em; }
+.stats span { font-size: 13px; color: var(--ink-3); }
+.stats .mock { margin-left: auto; align-items: center; font-size: 13px; color: var(--ink-3); border-style: dashed; }
+@media (max-width: 860px) {
+  .flow { flex-direction: column; }
+  .flow .arr { transform: rotate(90deg); height: 14px; }
+  .stats .mock { margin-left: 0; }
+}
+
+
+/* Persona */
+.pers { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+.pers .who { background: var(--navy); color: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.pers .av { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; margin-bottom: 6px; }
+.pers .who b { font-size: 20px; letter-spacing: -.01em; }
+.pers .who small { color: #c9d6db; font-size: 13px; }
+.pers .who .def { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); color: #e5ecef; font-size: 12.5px; line-height: 1.45; text-decoration: none; }
+.pers .who .def:hover { text-decoration: underline; }
+.pers .col { border-radius: 12px; padding: 14px 16px; }
+.pers .yes { background: var(--green-soft); --k: var(--green); }
+.pers .no { background: var(--lava-soft); --k: var(--lava-ink); }
+.pers h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--k); display: flex; align-items: center; gap: 6px; }
+.pers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.pers li { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 500; }
+.pers li span { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--k); flex: none; }
+.pers li.n { color: var(--ink-2); }
+.goal { margin-top: 10px !important; font-size: 15px; }
+@media (max-width: 860px) { .pers { grid-template-columns: 1fr; } }
+
+/* Teams in chapter 4 */
+.roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 16px 62px; }
+#tracks .track { margin-left: 62px; }
+.team { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; row-gap: 2px; align-items: center; border-top: 3px solid var(--c); }
+.team .ti { grid-row: span 2; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); }
+.team b { font-size: 15px; }
+.team small { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+.team .ag { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.team .ag i { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--c-soft); color: var(--c); }
+.team:hover { border-color: var(--c); }
+.team.on { background: var(--c-soft); border-color: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent); }
+.trackhead { display: flex; gap: 12px; align-items: center; padding: 4px 2px 6px; }
+.trackhead .ti { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--c-fill, var(--c)); color: #fff; }
+.trackhead.c-orange .ti { color: var(--navy); }
+.trackhead b { font-size: 18px; display: block; }
+.trackhead small { color: var(--ink-3); font-size: 13px; }
+.track { display: none; }
+.track.on { display: grid; }
+/* Code blocks */
+.code { margin-top: 10px; border-radius: 11px; overflow: hidden; border: 1px solid #22394a; background: #13232b; }
+.code .cbar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; background: #1b3139; color: #9fb3bb; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.code .fcopy { color: #e5ecef; }
+.code .fcopy:hover { background: rgba(255,255,255,.1); }
+.code pre { margin: 0; padding: 12px 14px; color: #e5ecef; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
+/* Copyable form fields */
+.fields { display: grid; gap: 6px; margin-top: 10px; }
+.fld { display: grid; grid-template-columns: 110px 1fr 36px; align-items: start; gap: 10px; background: color-mix(in srgb, var(--c-soft) 55%, #fff); border: 1px solid color-mix(in srgb, var(--c) 22%, var(--line)); border-radius: 10px; padding: 8px 8px 8px 12px; }
+.fk { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); padding-top: 3px; }
+.fv { font-size: 14.5px; }
+.fcopy { border: 0; background: transparent; color: var(--c); cursor: pointer; width: 32px; height: 28px; border-radius: 7px; display: grid; place-items: center; }
+.fcopy:hover { background: var(--c-soft); }
+.fcopy.ok { background: var(--c); color: #fff; }
+@media (max-width: 980px) { .roster { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .roster { grid-template-columns: 1fr; margin-left: 0; } .fld { grid-template-columns: 1fr 32px; } .fk { grid-column: 1 / -1; } }
+
+/* Capability map */
+.capmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.cap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; border-top: 3px solid var(--c); box-shadow: var(--shadow); }
+.cap .h { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
+.cap .h span.ib { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); }
+.cap ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cap li a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--bg); }
+.cap li a:hover { border-color: var(--c); color: var(--c); }
+.cap .pill { padding: 1px 6px; font-size: 10px; }
+.legend { font-size: 13px; color: var(--ink-3); margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Tracks */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px 62px; }
+.tabs button { font: 600 14px var(--sans); border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); padding: 8px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.tabs button.on { background: var(--c); color: #fff; border-color: var(--c); }
+.track { display: none; }
+.track.on { display: grid; }
+
+/* Anywhere tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-left: 62px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.tile .ib { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); margin-bottom: 10px; }
+.tile b { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tile p { margin: 4px 0 8px; color: var(--ink-2); font-size: 14px; }
+.tile a { font-size: 13px; }
+.tile .ib.brand { background: #fff; border: 1px solid var(--line); }
+.tile .ib.brand svg { width: 24px; height: 24px; }
+.tiles.any { grid-template-columns: repeat(5, 1fr); }
+.tiles.more { grid-template-columns: repeat(3, 1fr); }
+
+/* Back to top */
+.totop { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(27,49,57,.38); color: #fff; backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(27,49,57,.18);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s, background .2s; }
+.totop.show { opacity: 1; pointer-events: auto; transform: none; }
+.totop:hover { background: rgba(27,49,57,.75); }
+.totop .ic { width: 22px; height: 22px; stroke-width: 2.2; }
+@media print { .totop { display: none; } }
+
+/* Glossary popups */
+.term { border-bottom: 1.5px dotted var(--ink-3); cursor: help; }
+.pop { position: absolute; z-index: 50; max-width: 300px; background: var(--navy); color: #fff; font-size: 13.5px; line-height: 1.45; padding: 10px 13px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.pop b { color: #ffb4a8; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); }
+footer .in { max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-3); }
+footer .links { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--lava-ink); }
+.reset { background: none; border: 0; color: var(--ink-3); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+
+@media (max-width: 1520px) { .top nav { display: none; } .top .btn.toplink { margin-left: auto; } }
+.top .btn.toplink { font-size: 13px; padding: 7px 13px; }
+@media (max-width: 640px) { .top .btn.toplink { display: none; } .top .btn.lava { margin-left: auto; } }
+@media (max-width: 980px) {
+  .tiles.more, .tiles.any { grid-template-columns: 1fr 1fr; }
+  .journey { flex-wrap: wrap; justify-content: center; row-gap: 16px; }
+  .journey::before { display: none; }
+  .stop { flex: 0 0 16%; }
+  .capmap { grid-template-columns: 1fr 1fr; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .top nav { display: none; }
+}
+@media (max-width: 640px) {
+  .stop { flex: 0 0 30%; }
+  .hero h1 { font-size: 34px; }
+  .steps, .tiles, .tabs { margin-left: 0; }
+  .sec-why { margin-left: 0; }
+  .capmap, .tiles, .tiles.more, .tiles.any { grid-template-columns: 1fr; }
+  .capmap, .legend, h3.more-h { margin-left: 0 !important; }
+  .top .brand > span:last-child { display: none; }
+  .prompt { flex-direction: column; }
+  .copy { border-left: 0; border-top: 1px solid var(--line); padding: 8px; }
+}
+@media print {
+  .top, .copy, .chk, .hero .cta { display: none; }
+  details.check .a { display: block; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-agent" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></symbol>
+  <symbol id="i-one" viewBox="0 0 24 24"><path d="M12 2.2l.75 1.85 1.85.75-1.85.75L12 7.4l-.75-1.85-1.85-.75 1.85-.75z"/><path d="M9.6 12.4c0-1.3 1.05-2.2 2.4-2.2s2.4.9 2.4 2.2"/><path d="M4.6 12.4h12.9c0 2.9-2.6 4.6-6.45 4.6S4.6 15.3 4.6 12.4z"/><path d="M17.5 12.4c1.6.1 2.9-.8 3.9-2.5"/><path d="M4.6 13.2c-1.5.1-2.4-.7-2.4-1.7 0-.9.8-1.6 1.9-1.5"/><path d="M8.9 17l-.6 2.2h7.4l-.6-2.2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6M9 9h2"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v9.6M12 11c-5 0-7 2-7 5.8M12 11c5 0 7 2 7 5.8"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.3A5 5 0 0121 19"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9"/></symbol>
+  <symbol id="i-join" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 8.2v7.6M18 11.2c0 3-3 4.3-9.8 5.4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0113.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 20V9"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-dev" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M2.5 20c0-3.3 2.5-6 5.5-6 1.2 0 2.3.4 3.2 1.1"/><path d="M15 13l-2.5 2.5L15 18M19 13l2.5 2.5L19 18"/></symbol>
+  <symbol id="i-skill" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="7" y="8" width="10" height="8" rx="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-gate" viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7"/><path d="M12 13v7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.3l2.4 2.4 4.7-5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2h.01"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M9 20h6M12 16v4"/></symbol>
+<symbol id="i-memory" viewBox="0 0 24 24"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/><path d="M12 7.5l.9 1.9 2 .3-1.45 1.4.35 2-1.8-1-1.8 1 .35-2L9.1 9.7l2-.3z"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M3 15l2.2 4.5c.3.6.9 1 1.6 1h10.4c.7 0 1.3-.4 1.6-1L21 15H3z"/><path d="M6 15V9h12v6"/><path d="M10 9V5h4v4"/><path d="M12 2.5V5"/></symbol>
+</svg>
+
+<header class="top"><div class="in">
+  <a class="brand" href="#top"><svg class="dbx" aria-label="Databricks" width="300" height="331" viewBox="0 0 300 331" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M283.923 136.449L150.144 213.624L6.88995 131.168L0 134.982V194.844L150.144 281.115L283.923 204.234V235.926L150.144 313.1L6.88995 230.644L0 234.458V244.729L150.144 331L300 244.729V184.867L293.11 181.052L150.144 263.215L16.0766 186.334V154.643L150.144 231.524L300 145.253V86.2713L292.536 81.8697L150.144 163.739L22.9665 90.9663L150.144 17.8998L254.641 78.055L263.828 72.773V65.4371L150.144 0L0 86.2713V95.6613L150.144 181.933L283.923 104.758V136.449Z" fill="#FF3621"/>
+</svg><span class="sep"></span><svg class="gl" aria-label="Genie" width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M209.385 409.061C192.063 409.061 178.02 426.494 178.02 448H323.502C323.502 426.494 309.46 409.061 292.138 409.061H209.385Z" fill="#FF5F46"/>
+<path d="M459.812 206.815C428.864 256.533 382.402 324.948 361.655 342.503C340.909 360.058 310.141 391.703 238.824 391.703C188.862 391.703 145.885 359.614 126.81 313.595C126.811 313.648 126.811 313.703 126.812 313.756C124.109 307.041 117.538 302.298 109.855 302.297C99.7606 302.297 91.5767 310.481 91.5767 320.576C91.5769 322.945 92.0279 325.113 92.8485 327.047C97.2392 337.39 108.92 337.83 108.92 370.096C108.92 374.793 108.92 366.343 108.92 370.096C78.5784 370.096 53.9815 345.498 53.9809 315.157C53.9809 284.815 78.5781 260.218 108.92 260.218H116.288V260.208H203.559C210.079 260.208 216.337 262.969 220.41 268.059C227.547 276.978 233.017 285.281 237.048 292.133C240.783 298.481 251.969 298.543 255.667 292.173C259.566 285.456 264.744 277.343 271.309 268.619C275.386 263.201 281.863 260.208 288.644 260.208H321.094C368.515 260.208 394.508 237.472 407.78 221.085C414.648 212.606 424.403 206.815 435.315 206.815H459.812Z" fill="#FABFBA"/>
+<path d="M246.744 286.125C246.743 224.929 197.938 175.293 137.646 175.064C197.938 174.835 246.744 125.196 246.744 64C246.744 64 246.744 64 246.744 64C246.744 125.338 295.778 175.063 356.263 175.063C295.778 175.063 246.744 224.787 246.744 286.125Z" fill="#FF5F46"/>
+</svg><span>Genie builders session</span></a>
+  <nav id="topnav"></nav>
+  <a class="btn ghost toplink" href="./">Business users workshop</a>
+  <a class="btn lava" href="https://dbc-bb5db0b2-8793.cloud.databricks.com/one?o=7474645628630212" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-ext"/></svg>Open the workspace</a>
+</div></header>
+
+<section class="hero" id="top"><div class="in">
+  <div class="kick"><svg class="ic sm"><use href="#i-one"/></svg><span id="hkick"></span></div>
+  <h1 id="hh1"></h1>
+  <p class="lede" id="hlede"></p>
+  <div class="cta">
+    <a class="btn lava" href="https://dbc-bb5db0b2-8793.cloud.databricks.com/one?o=7474645628630212" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-ext"/></svg>Open the workspace</a>
+    <a class="btn ghost" href="#ch0">Start the story</a>
+    <a class="btn ghost" href="#capabilities"><svg class="ic sm"><use href="#i-help"/></svg>What will we use?</a>
+  </div>
+  <div class="facts" id="hfacts"></div>
+  <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><use href="#i-one"/></svg>
+</div></section>
+
+<div class="story"><nav class="journey" id="strip" aria-label="Storyline"></nav></div>
+
+<main id="main"></main>
+<a class="totop" id="totop" href="#top" aria-label="Back to the top"><svg class="ic"><use href="#i-up"/></svg></a>
+
+<footer><div class="in">
+  <div>Mock data, built for this workshop. Figures are illustrative and not real company results.<br>
+    Your progress is saved in this browser. <button class="reset" id="reset">Reset progress</button></div>
+  <div class="links">
+    <a href="https://docs.databricks.com/aws/en/genie-one/" target="_blank" rel="noopener">Genie One docs</a>
+    <a href="https://docs.databricks.com/aws/en/genie-agents/" target="_blank" rel="noopener">Genie Agents</a>
+    <a href="https://docs.databricks.com/aws/en/discover/discover-page" target="_blank" rel="noopener">Discover</a>
+    <a href="https://docs.databricks.com/aws/en/uc-semantics/pages" target="_blank" rel="noopener">Pages</a>
+    <a href="https://docs.databricks.com/aws/en/metric-views/" target="_blank" rel="noopener">Metric views</a>
+  </div>
+</div></footer>
+
+<script>
+const D = 'https://docs.databricks.com/aws/en/';
+const WS = 'https://dbc-bb5db0b2-8793.cloud.databricks.com/one?o=7474645628630212';
+const wsTab = (path, q) => WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
+
+const DATA = {"title": "Genie builders session: from tables to a trusted agent", "hero": {"kick": "Hands-on session for data teams", "h1": "From tables to a trusted Genie agent", "lede": "One hour, one small dataset: describe it, define the business terms, build one metric view and one agent, test it with benchmarks, watch it in production, ship it to Genie One and run it at scale.", "facts": [["i-db", "HR mock data: 5 tables, no personal details"], ["i-box", "Your sandbox: harborlab.builders_sandbox"], ["i-check", "Reference agent: People and Culture"]]}, "TERMS": {"metric view": "Governed business metrics in Unity Catalog, written once in YAML. Genie, dashboards and SQL all use the same definition.", "benchmark": "A test question with its correct SQL answer. Genie runs it again after every change and scores the result.", "Page": "A governed business definition in Discover. Genie One uses published Pages and cites them.", "domain": "A business area in Discover that groups its data, agents, dashboards and Pages.", "wiki": "A rich description of one table or view in Catalog Explorer, with sources. Beta.", "certified": "A data owner marked the asset as trusted (governed tag system.certification_status). Genie prefers certified assets."}, "FLOW": [{"c": "navy", "i": "i-db", "t": "Data", "s": "A small, focused set of tables"}, {"c": "blue", "i": "i-text", "t": "Describe", "s": "Descriptions, a <span class=\"term\">wiki<\/span>, certification"}, {"c": "green", "i": "i-page", "t": "Define", "s": "Business terms as <span class=\"term\">Page<\/span>s"}, {"c": "orange", "i": "i-chart", "t": "Measure", "s": "One <span class=\"term\">metric view<\/span>"}, {"c": "lava", "i": "i-agent", "t": "Agent", "s": "Instructions, example SQL, <span class=\"term\">benchmark<\/span>s"}, {"c": "navy", "i": "i-one", "t": "Ship and run", "s": "Genie One, monitoring, budgets"}], "STATS": [["5", "tables"], ["203", "people today"], ["180", "roles opened"], ["7", "HR Pages"], ["8", "benchmarks"]], "PERSONA": {"who": "Data team", "sub": "Data engineers, analysts and curators", "def": "You prepare the data, the definitions and the agents. Business users only ask.", "goal": "Our goal: every answer a business user gets is right, explained and governed.", "close": "Business users ask. <b>We make sure the answer is right.<\/b>", "do": [["i-code", "Write SQL and YAML"], ["i-tag", "Describe and certify data"], ["i-agent", "Build and test agents"], ["i-chart", "Watch usage and cost"]], "dont": [["i-alert", "Answer every question by hand"], ["i-branch", "Build one dashboard per question"], ["i-users", "Give everyone access to everything"]]}, "CH": [{"id": "ch0", "c": "navy", "icon": "i-flag", "k": "Start", "t": "Before you start", "d": "Sandbox, the plan", "why": "Five minutes: your sandbox, who we are, and what we build.", "steps": [{"t": "Open the workspace", "where": ["Open the workspace"], "text": "Sign in with your work email. You have workspace and SQL access, so you see the full workspace, not only Genie One."}, {"t": "Who we are today", "persona": true}, {"t": "What we build", "flow": true, "text": "We rebuild a small version of the <b>People and Culture<\/b> agent on the HR data. The full agent is already in the workspace as the reference."}, {"t": "Your sandbox", "text": "Create everything in <code>harborlab.builders_sandbox<\/code> and put your initials in every name (for example <code>dk_hiring_metrics<\/code>), so nobody overwrites anyone else. Replace <code>&lt;initials&gt;<\/code> in the code below."}]}, {"id": "ch1", "c": "blue", "icon": "i-db", "k": "Step 1", "t": "The data", "d": "Small and focused", "why": "Start small. The docs recommend five or fewer tables per agent, and only the columns that matter.", "steps": [{"t": "Look at the schema", "where": ["Catalog", "harborlab", "hr_gold"], "text": "Five tables and four metric views: employees, monthly headcount, open roles (requisitions), training and the engagement survey. Ids only, no names.", "docs": [["Best practices", "genie-agents/best-practices"]]}, {"t": "Ask the table one question", "where": ["SQL editor"], "code": [["SQL", "SELECT source, status, COUNT(*) AS roles, ROUND(AVG(days_to_fill)) AS days_to_fill\nFROM harborlab.hr_gold.requisitions\nGROUP BY ALL\nORDER BY source, status"]], "check": "Five sources, each with Filled, Open and Cancelled roles. Referrals fill fastest (about 38 days)."}]}, {"id": "ch2", "c": "green", "icon": "i-text", "k": "Step 2", "t": "Describe and define", "d": "Descriptions, Pages", "why": "Genie reads the descriptions and the business definitions before it writes SQL. This is the cheapest quality you can add.", "steps": [{"t": "Read good column descriptions", "where": ["Catalog", "hr_gold", "requisitions", "Columns"], "text": "Every column says what it means in business words, including the values (for example <i>source<\/i>). Use <b>AI generate<\/b> for a first draft on your own tables, and always review it.", "check": "Descriptions such as <i>days_to_fill: Days from opening the role to the accepted offer.<\/i>"}, {"t": "Read a business definition", "pill": "beta", "pillT": "Pages: Beta", "links": [["Open the Page Time to fill", "discover/pages/45c4da1b-179e-4c4b-b4da-ee1ded7861a6", "isDbOne=true"]], "text": "Pages hold the terms people actually say (time to hire, turnover, eNPS). Genie One uses published Pages in every chat and cites them.", "docs": [["Pages", "uc-semantics/pages"]]}, {"t": "Exercise: draft a Page", "ex": true, "where": ["Discover", "Pages", "Create page"], "text": "Copy each field into the form and <b>Save as draft<\/b>. Many Pages at once: the Genie Code pane in Pages has <b>Bulk import pages<\/b>.", "fields": [["Title", "Regretted attrition"], ["Domain", "People and Culture"], ["Synonyms", "regretted leavers, voluntary attrition"], ["Description", "People who resigned (voluntary exits), as a share of the average headcount, per year."], ["Page body", "## Definition\nRegretted attrition counts only voluntary exits: people who resigned. It is annualized, like the attrition rate.\n\n## Where to find it\nVoluntary attrition rate pct in hr_gold.workforce_metrics."]], "check": "A draft under <b>Show drafts<\/b>, used by Genie only for you until a curator publishes it."}]}, {"id": "ch3", "c": "orange", "icon": "i-chart", "k": "Step 3", "t": "One metric view", "d": "Define a KPI once", "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, two dimensions, three measures.", "steps": [{"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", "CREATE OR REPLACE VIEW harborlab.builders_sandbox.<initials>_hiring_metrics\nWITH METRICS LANGUAGE YAML AS $$\nversion: 1.1\ncomment: Open roles and how they are filled, per department and hiring source.\nsource: harborlab.hr_gold.requisitions\ndimensions:\n  - name: Department\n    expr: department\n  - name: Source\n    expr: source\n    synonyms: [hiring channel, recruiting source]\nmeasures:\n  - name: Roles filled\n    expr: COUNT(1) FILTER (WHERE status = 'Filled')\n  - name: Average days to fill\n    expr: AVG(days_to_fill)\n    synonyms: [time to fill, time to hire]\n  - name: Offer acceptance rate pct\n    expr: 100.0 * SUM(offers_accepted) / NULLIF(SUM(offers_made), 0)\n$$"]], "text": "Synonyms are the words people use; Genie matches them.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]}, {"t": "Query it with MEASURE()", "code": [["SQL", "SELECT `Source`,\n       MEASURE(`Roles filled`)              AS roles_filled,\n       ROUND(MEASURE(`Average days to fill`)) AS days_to_fill,\n       ROUND(MEASURE(`Offer acceptance rate pct`), 1) AS offer_acceptance_pct\nFROM harborlab.builders_sandbox.<initials>_hiring_metrics\nGROUP BY ALL\nORDER BY offer_acceptance_pct DESC"]], "check": "Referral ~95% acceptance and ~38 days; Agency ~70%. The same numbers the agent will give."}, {"t": "Describe and certify it", "code": [["SQL", "COMMENT ON VIEW harborlab.builders_sandbox.<initials>_hiring_metrics IS\n  'Recruiting KPIs per department and hiring source: roles filled, days to fill, offer acceptance. Mock data.';\nSET TAG ON TABLE harborlab.builders_sandbox.<initials>_hiring_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."}, {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Recruiting KPIs per department and hiring source."], ["Page body", "## What this is\nRecruiting KPIs for People and Culture: how many roles we fill, how fast, and how often candidates accept.\n\n## How to use it\n- Time to fill = days from opening a role to the accepted offer (Page: Time to fill).\n- Offer acceptance = offers accepted / offers made (Page: Offer acceptance rate).\n- Group by Department or Source (Referral, LinkedIn, Job board, Agency, Careers site).\n\n## Owner\nPeople and Culture data team. Mock data for the workshop."]], "docs": [["Table wikis", "uc-semantics/wikis"]]}]}, {"id": "ch4", "c": "lava", "icon": "i-agent", "k": "Step 4", "t": "Build the agent", "d": "Instructions, example SQL", "why": "Prioritize SQL (metric views, SQL expressions, example SQL) over text. Keep the text instructions short and never contradictory.", "steps": [{"t": "Create it", "where": ["Genie Agents", "New"], "text": "Add two data sources only: your metric view <code>harborlab.builders_sandbox.&lt;initials&gt;_hiring_metrics<\/code> and the table <code>harborlab.hr_gold.requisitions<\/code>. Title: <b>&lt;initials&gt; Hiring<\/b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]}, {"t": "General instructions: four lines", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", "The users are People and Culture and hiring managers.\nAnswer in aggregates only: never list individual people.\n\"Time to hire\" and \"time to fill\" both mean Average days to fill.\nThis is mock data for a workshop."]], "text": "Who asks, one rule, one synonym, one disclaimer. Everything else belongs in SQL."}, {"t": "One example SQL", "where": ["Your agent", "Configure", "Example SQL queries"], "fields": [["Question", "Time to fill by department"]], "code": [["SQL", "SELECT `Department`, ROUND(MEASURE(`Average days to fill`)) AS days_to_fill\nFROM harborlab.builders_sandbox.<initials>_hiring_metrics\nGROUP BY ALL\nORDER BY days_to_fill DESC"]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."}, {"t": "One SQL expression", "where": ["Your agent", "Configure", "SQL expressions"], "text": "A filter the users say often, defined once on the requisitions table:", "fields": [["Type", "Filter"], ["Name", "Filled roles"], ["SQL", "status = 'Filled'"], ["Synonyms", "hired, closed roles"]]}, {"t": "Ask it", "p": "Which hiring source fills roles fastest, and which is accepted most often?", "check": "Referral: about 38 days and ~95% offer acceptance. Agency is accepted least (~70%)."}, {"t": "Ask it something it should refuse", "p": "Which candidates declined our offers?", "check": "No list of people: the instructions say aggregates only, and the metric view has no person-level data."}]}, {"id": "ch5", "c": "blue", "icon": "i-check", "k": "Step 5", "t": "Test with benchmarks", "d": "Questions with answers", "why": "A benchmark is a question with its correct SQL. Run them after every change: you see at once what got better or worse.", "steps": [{"t": "Look at the reference", "where": ["Genie Agents", "People and Culture", "Benchmarks"], "text": "8 questions with their SQL answers. <b>Run<\/b> them and open the results: Good when the result matches, Bad otherwise.", "docs": [["Benchmarks", "genie-agents/monitor"]]}, {"t": "Add two to your agent", "where": ["Your agent", "Benchmarks"], "fields": [["Question", "Average days to fill a role in Engineering"]], "code": [["SQL answer", "SELECT ROUND(MEASURE(`Average days to fill`), 1) AS days_to_fill\nFROM harborlab.builders_sandbox.<initials>_hiring_metrics\nWHERE `Department` = 'Engineering'"]], "text": "Add 2 to 4 phrasings of each question."}, {"t": "And a second one", "fields": [["Question", "Which hiring source has the best offer acceptance?"]], "code": [["SQL answer", "SELECT `Source`, ROUND(MEASURE(`Offer acceptance rate pct`), 1) AS offer_acceptance_pct\nFROM harborlab.builders_sandbox.<initials>_hiring_metrics\nGROUP BY ALL\nORDER BY offer_acceptance_pct DESC\nLIMIT 1"]]}, {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about 60 days for Engineering, and Referral (~95%). If one is Bad, compare the SQL, fix the context (not the question), run again."}]}, {"id": "ch6", "c": "green", "icon": "i-eye", "k": "Step 6", "t": "Watch it in use", "d": "Monitoring, traces", "why": "After go-live, the questions people really ask are the best input for the next round of instructions and benchmarks.", "steps": [{"t": "The Monitor tab", "where": ["Genie Agents", "People and Culture", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage<\/b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]}, {"t": "Usage across all agents", "where": ["SQL editor"], "code": [["SQL", "-- Questions per day, per surface (Genie One chat or a Genie Agent)\nSELECT event_date,\n       CASE WHEN service_name = 'genieChat' THEN 'Genie One chat' ELSE 'Genie Agents' END AS surface,\n       COUNT(*)                          AS questions,\n       COUNT(DISTINCT user_identity.email) AS users\nFROM system.access.audit\nWHERE action_name IN ('createGenieChatResponse', 'genieStartConversationMessage',\n                      'genieCreateConversationMessage', 'createConversationMessage')\n  AND event_date >= current_date() - INTERVAL 30 DAYS\nGROUP BY ALL\nORDER BY event_date DESC"]], "text": "The audit log is the system of record: every question, every agent, every user."}, {"t": "Full traces of Genie One", "pill": "beta", "pillT": "Beta", "text": "Turn on <b>Genie One Tracing<\/b> in Previews (after the account admin enables Enhanced Unity Gateway and a metastore admin sets up the unified trace table). Each turn lands in the table: prompt, answer, cited assets, tool calls.", "code": [["SQL", "-- Genie One turns in the unified trace table (Beta): replace with your table\nSELECT *\nFROM <catalog>.<schema>.<trace_table>\nWHERE service_name = 'Genie One'\nORDER BY 1 DESC\nLIMIT 50"]], "note": "Traces hold full prompts and answers: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]}]}, {"id": "ch7", "c": "orange", "icon": "i-one", "k": "Step 7", "t": "Ship it to Genie One", "d": "Access, domain, routing", "why": "Business users find the agent in Genie One, by their team, and Genie One routes their questions to it.", "steps": [{"t": "Access: run the agent and read the data", "where": ["Your agent", "Share"], "text": "Give the group <b>Can run<\/b> on the agent. Genie runs every query as the asking user, so the group also needs read access to the data:", "code": [["SQL", "GRANT USE CATALOG ON CATALOG harborlab TO `harborlab-consumers`;\nGRANT USE SCHEMA, SELECT ON SCHEMA harborlab.hr_gold TO `harborlab-consumers`;"]]}, {"t": "Put it in its domain and certify it", "where": ["Discover", "People and Culture", "Add to Domain"], "text": "The team finds it in its own domain, with the certified badge."}, {"t": "Route Genie One to it", "where": ["Workspace", ".genie_workspace_instructions.md"], "text": "The workspace instructions apply to every Genie One chat. One line tells Genie One which agent owns which topic:", "code": [["Markdown", "  - our own people: headcount, hiring, open roles, time to fill, attrition, leavers,\n    absence, training, engagement survey, eNPS: **People and Culture** (`harborlab.hr_gold`)."]], "docs": [["Workspace instructions", "genie-one/workspace-instructions"]]}, {"t": "Pin it on the home page", "where": ["Settings", "Appearance", "Genie One home page", "Edit"], "text": "Turn on <b>Pinned content<\/b> and add the agent, so the team sees it first.", "docs": [["Customize the home page", "genie-one/customize-genie-homepage"]]}]}, {"id": "ch8", "c": "lava", "icon": "i-shield", "k": "Step 8", "t": "Run it at scale", "d": "Cost, budgets, CI/CD", "why": "Hundreds of users: know the cost, cap it, and deploy agents like code.", "steps": [{"t": "What it costs", "text": "Until 31 January 2027, Genie One and Genie Agents usage by users is free (it shows as <b>GENIE_FREE_USAGE<\/b>); service principals are billed.", "code": [["SQL", "-- Genie usage per day: GENIE_FREE_USAGE is the free allowance for users\nSELECT usage_date, sku_name,\n       ROUND(SUM(usage_quantity), 2) AS dbus\nFROM system.billing.usage\nWHERE billing_origin_product = 'GENIE'\n  AND usage_date >= current_date() - INTERVAL 30 DAYS\nGROUP BY ALL\nORDER BY usage_date DESC"]], "docs": [["Monitor Genie cost", "genie/monitor-cost"]]}, {"t": "Budgets in Unity Gateway", "where": ["Unity Gateway", "Govern", "Budgets"], "text": "Budgets cover pay-per-token models, AI Functions and Genie. This workspace has one: <b>genie-budget<\/b>, Genie only, an email and a <b>block<\/b> at USD 10 a month, plus a per-user daily threshold of USD 5.", "check": "Thresholds can email, block usage (users see a budget-exhausted message) or call a webhook. Per-user thresholds reset daily at 00:00 UTC.", "docs": [["Budgets and spend limits", "ai-gateway/budgets"]]}, {"t": "The usage dashboard", "where": ["Unity Gateway", "Govern", "Usage Dashboard"], "text": "Built in: spend over time, by service tag and by request tag, with <b>Ask Genie<\/b> on top."}, {"t": "Deploy agents like code", "code": [["YAML", "# databricks.yml (Declarative Automation Bundles, direct deployment engine)\nbundle:\n  name: people-and-culture-agent\n  engine: direct\n\nresources:\n  genie_spaces:\n    people_and_culture:\n      title: People and Culture\n      description: Headcount, hiring, attrition and engagement. Aggregates only.\n      warehouse_id: ${var.warehouse_id}\n      file_path: ./people_and_culture.geniespace.json\n      permissions:\n        - group_name: harborlab-consumers\n          level: CAN_RUN"]], "text": "Export the agent, keep it in Git, deploy it to dev, staging and prod with a benchmark gate.", "links": [], "docs": [["Bundles: genie_spaces", "dev-tools/bundles/resources"]]}]}], "CAPS": [{"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Pages", "ch2", "beta"], ["Bulk import pages", "ch2"], ["Metric views", "ch3"], ["Table wikis", "ch3", "beta"], ["Certification", "ch3"]]}, {"c": "lava", "icon": "i-agent", "t": "Agent", "items": [["General instructions", "ch4"], ["Example SQL", "ch4"], ["SQL expressions", "ch4"], ["Benchmarks", "ch5"]]}, {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch6"], ["Audit log", "ch6"], ["Genie One tracing", "ch6", "beta"], ["Workspace instructions", "ch7"], ["Budgets", "ch8"], ["Usage dashboard", "ch8"], ["Bundles", "ch8"]]}], "MORE": [["Business users workshop", "The Genie One storyline for the business teams.", "./"], ["Deployment checklist", "From a validated agent to an enterprise rollout.", "https://koritadenada.github.io/genie-deployment-checklist/"], ["Best practices", "Curate an effective Genie Agent.", "genie-agents/best-practices"]]};
+const { TERMS, CH, FLOW, STATS, PERSONA, CAPS, MORE } = DATA;
+const TEAMS = [], ANY = [], BRANDS = {};
+document.getElementById('hkick').textContent = DATA.hero.kick;
+document.getElementById('hh1').textContent = DATA.hero.h1;
+document.getElementById('hlede').textContent = DATA.hero.lede;
+function flowH() {
+  return `<div class="flow">${FLOW.map((f, i) => `${i ? `<span class="arr">${ic('i-right')}</span>` : ''}<div class="fnode c-${f.c}"><span class="fi">${ic(f.i)}</span><b>${f.t}</b><small>${f.s}</small></div>`).join('')}</div>
+  <div class="stats">${STATS.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}<div class="mock">${ic('i-db', 'sm')}Mock data</div></div>`;
+}
+
+
+function personaH() {
+  const li = (arr, cls) => arr.map(([i, t]) => `<li class="${cls}"><span>${ic(i, 'sm')}</span>${t}</li>`).join('');
+  return `<div class="pers">
+    <div class="who"><span class="av">${ic('i-users', 'lg')}</span><b>${PERSONA.who}</b><small>${PERSONA.sub}</small><a class="def" href="${D}genie-one/" target="_blank" rel="noopener">${PERSONA.def}</a></div>
+    <div class="col yes"><h4>${ic('i-check', 'sm')}We do</h4><ul>${li(PERSONA.do, 'y')}</ul></div>
+    <div class="col no"><h4>${ic('i-alert', 'sm')}We don't</h4><ul>${li(PERSONA.dont, 'n')}</ul></div>
+  </div><p class="goal">${PERSONA.goal} ${PERSONA.close || 'The data team prepared the data, the certified metrics and the agents. <b>We ask, and we add what we know.</b>'}</p>`;
+}
+
+
+/* ---------- render ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+const pillH = (p, t) => p ? `<span class="pill ${p}">${t || (p === 'beta' ? 'Beta' : 'Public Preview')}</span>` : '';
+const store = JSON.parse(localStorage.getItem('g1b') || '{}');
+const save = () => localStorage.setItem('g1b', JSON.stringify(store));
+
+function promptH(p) {
+  return `<div class="prompt"><div class="q"><span class="lbl">Prompt</span>${esc(p)}</div>
+    <button class="copy" data-copy="${esc(p)}">${ic('i-copy', 'sm')}Copy</button></div>`;
+}
+function stepH(ch, s, i) {
+  const key = ch.id + '.' + i;
+  const where = s.where ? `<div class="where">${s.where.map(w => `<b>${w}</b>`).join(ic('i-right'))}</div>` : '';
+  const docs = s.docs ? `<div class="foot-links">${s.docs.map(([t, u]) => `<a href="${D}${u}" target="_blank" rel="noopener">${ic('i-link', 'sm')}${t}</a>`).join('')}</div>` : '';
+  return `<article class="step${store[key] ? ' done' : ''}" data-key="${key}">
+    <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
+    <div>
+      <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
+      ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
+      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${esc(v)}</pre></div>`).join('') : ''}
+      ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${esc(v).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
+      ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
+      ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
+      ${s.note ? `<div class="note">${s.note}</div>` : ''}
+      ${s.check ? `<details class="check"><summary>What you should see</summary><div class="a">${s.check}</div></details>` : ''}
+      ${docs}
+    </div></article>`;
+}
+function chapterH(ch) {
+  const head = `<div class="sec-h"><span class="num">${ic(ch.icon, 'lg')}</span><div><div class="k">${ch.k}</div><h2>${ch.t}</h2></div></div>
+    <p class="sec-why">${ch.why}</p>`;
+  if (ch.tiles) {
+    return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="tiles any">${ANY.map(a => `<div class="tile"><div class="ib${a.brand ? ' brand' : ''}">${a.brand ? BRANDS[a.brand] : ic(a.icon)}</div>
+      <b>${a.t}${pillH(a.pill)}</b><p>${a.d}</p><a href="${D}${a.l}" target="_blank" rel="noopener">Docs</a></div>`).join('')}</div></section>`;
+  }
+  return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="steps">${ch.steps.map((s, i) => stepH(ch, s, i)).join('')}</div></section>`;
+}
+function tracksH() {
+  if (!TEAMS.length) return '';
+  return `<section class="chapter c-green" id="tracks">
+    <div class="sec-h"><span class="num">${ic('i-users', 'lg')}</span><div><div class="k">Your team</div><h2>Department tracks</h2></div></div>
+    <p class="sec-why">15 minutes with your own team's agent. Pick your team, ask, then check the answer.</p>
+    <div class="roster">${TEAMS.map((t, i) => `<button class="team c-${t.c}${i ? '' : ' on'}" data-team="${t.id}">
+      <span class="ti">${ic(t.icon)}</span><b>${t.t}</b><small>${t.titles.join(' · ')}</small>
+      <span class="ag">${t.agents.map(a => `<i>${a}</i>`).join('')}</span></button>`).join('')}</div>
+    ${TEAMS.map((t, i) => `<div class="steps track c-${t.c}${i ? '' : ' on'}" id="track-${t.id}">
+      <div class="trackhead c-${t.c}"><span class="ti">${ic(t.icon)}</span><div><b>${t.t}</b><small>Domain: ${t.domain} · Agent${t.agents.length > 1 ? 's' : ''}: ${t.agents.join(', ')}</small></div></div>
+      ${t.qs.map(([h, agent, q, a], j) => stepH({ id: 'tm-' + t.id }, { t: h, where: agent === 'Home chat' ? ['Home', 'Ask'] : ['Search bar', agent], p: q, check: a }, j).replace(/<span class="sid">[^<]*<\/span>/, `<span class="sid">${j + 1}</span>`)).join('')}</div>`).join('')}
+  </section>`;
+}
+function capsH() {
+  return `<section class="chapter c-navy" id="capabilities">
+    <div class="sec-h"><span class="num">${ic('i-help', 'lg')}</span><div><div class="k">The map</div><h2>What will we use?</h2></div></div>
+    <p class="sec-why">Everything in this session. Click one to jump to its step.</p>
+    <div class="capmap" style="margin-left:62px">${CAPS.map(c => `<div class="cap c-${c.c}"><div class="h"><span class="ib">${ic(c.icon)}</span>${c.t}</div>
+      <ul>${c.items.map(([t, h, p]) => `<li><a href="#${h}">${t}${pillH(p)}</a></li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="legend" style="margin-left:62px">${pillH('beta')} ${pillH('pp')} No label: the docs show no preview label.</div>
+    <h3 class="more-h" style="margin:28px 0 10px 62px;font-size:18px">Related</h3>
+    <div class="tiles more">${MORE.map(([t, d, l, p]) => `<div class="tile"><b>${t}${pillH(p)}</b><p>${d}</p><a href="${/^(https?:|\.\/)/.test(l) ? l : D + l}" target="_blank" rel="noopener">${/^(https?:|\.\/)/.test(l) ? 'Open' : 'Docs'}</a></div>`).join('')}</div>
+  </section>`;
+}
+
+const STORY = CH;
+document.getElementById('hfacts').innerHTML = DATA.hero.facts.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('');
+$('#strip').innerHTML = STORY.map((ch, i) => `<a href="#${ch.id}" class="stop c-${ch.c}" data-ch="${ch.id}" title="${ch.t}: ${ch.d}">
+  <span class="ring"><span class="dot">${ic(ch.icon)}</span></span><span class="ok">${ic('i-check')}</span>
+  <span class="n">${i ? String(i).padStart(2, '0') : 'START'}</span><span class="t">${ch.t}</span></a>`).join('');
+$('#topnav').innerHTML = STORY.slice(1).map(ch => `<a href="#${ch.id}" class="c-${ch.c}">${ch.t}</a>`).join('') + (TEAMS.length ? '<a href="#tracks" class="c-green">Tracks</a>' : '');
+$('#main').innerHTML = CH.slice(0, 5).map(chapterH).join('') + tracksH() + CH.slice(5).map(chapterH).join('') + capsH();
+
+// glossary terms are marked in the text with .term
+document.querySelectorAll('.term').forEach(el => { el.tabIndex = 0; });
+let pop;
+function showTerm(el) {
+  const k = Object.keys(TERMS).find(t => t.toLowerCase() === el.textContent.trim().toLowerCase()) || Object.keys(TERMS).find(t => el.textContent.toLowerCase().startsWith(t.toLowerCase()));
+  if (!k) return;
+  pop && pop.remove();
+  pop = document.createElement('div'); pop.className = 'pop'; pop.innerHTML = TERMS[k];
+  document.body.appendChild(pop);
+  const r = el.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.scrollX + r.left, window.scrollX + innerWidth - pop.offsetWidth - 12)) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 8) + 'px';
+}
+
+function progress() {
+  STORY.forEach(ch => {
+    const all = document.querySelectorAll(`#${ch.id} .step`).length, done = document.querySelectorAll(`#${ch.id} .step.done`).length;
+    const stop = document.querySelector(`#strip a[data-ch="${ch.id}"]`);
+    if (!stop) return;
+    stop.style.setProperty('--p', all ? (100 * done / all) + '%' : '0%');
+    stop.classList.toggle('full', all > 0 && done === all);
+  });
+}
+progress();
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('.term');
+  if (t) { showTerm(t); return; }
+  if (pop && !e.target.closest('.pop')) { pop.remove(); pop = null; }
+  const c = e.target.closest('.copy');
+  if (c) {
+    const text = c.dataset.copy;
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    c.classList.add('ok'); c.innerHTML = ic('i-check', 'sm') + 'Copied';
+    setTimeout(() => { c.classList.remove('ok'); c.innerHTML = ic('i-copy', 'sm') + 'Copy'; }, 1600);
+    return;
+  }
+  const k = e.target.closest('.chk');
+  if (k) {
+    const st = k.closest('.step'); st.classList.toggle('done');
+    store[st.dataset.key] = st.classList.contains('done'); save(); progress(); return;
+  }
+  const tb = e.target.closest('[data-team]');
+  if (tb) {
+    document.querySelectorAll('[data-team]').forEach(b => b.classList.toggle('on', b === tb));
+    document.querySelectorAll('.track').forEach(t => t.classList.toggle('on', t.id === 'track-' + tb.dataset.team));
+  }
+  const cp = e.target.closest('.fcopy');
+  if (cp) {
+    const text = cp.dataset.copy;
+    try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    cp.classList.add('ok'); cp.innerHTML = ic('i-check', 'sm'); setTimeout(() => { cp.classList.remove('ok'); cp.innerHTML = ic('i-copy', 'sm'); }, 1400);
+    return;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { pop.remove(); pop = null; } if (e.key === 'Enter' && e.target.classList.contains('term')) showTerm(e.target); });
+const totop = $('#totop');
+addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
+$('#reset').addEventListener('click', () => { Object.keys(store).forEach(k => delete store[k]); save(); document.querySelectorAll('.step.done').forEach(s => s.classList.remove('done')); progress(); });
+
+// highlight the current chapter in the top nav
+const navLinks = [...document.querySelectorAll('#topnav a')];
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+}), { rootMargin: '-40% 0px -55% 0px' });
+document.querySelectorAll('section.chapter').forEach(s => io.observe(s));
+</script>
+</body>
+</html>

@@ -32,3 +32,15 @@ if problems:
     sys.exit("build failed: " + "; ".join(problems))
 (ROOT / "docs/index.html").write_text(out)
 print("built docs/index.html", len(out), "bytes")
+
+# builders session page: same look, content from src/builders_content.py
+import runpy
+data = runpy.run_path(str(ROOT / "src/builders_content.py"))["DATA"]
+bsrc = (ROOT / "src/builders_template.html").read_text()
+bout = (bsrc.replace("{{DATA_JSON}}", json.dumps(data).replace("</", "<\\/")).replace("{{TITLE}}", data["title"])
+        .replace("{{SPRITE}}", sprite).replace("{{DBX_LOGO}}", dbx).replace("{{GENIE_LAMP}}", lamp).replace("{{WORKSPACE_URL}}", ws))
+bad = [p for p in ("{{", "\u2014", "&mdash;") if p in bout] + (["emoji"] if re.search("[\U0001F300-\U0001FAFF\u2600-\u27BF]", bout) else [])
+if bad:
+    sys.exit("builders build failed: " + ", ".join(bad))
+(ROOT / "docs/builders.html").write_text(bout)
+print("built docs/builders.html", len(bout), "bytes")

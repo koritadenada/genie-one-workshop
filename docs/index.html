@@ -194,6 +194,12 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .trackhead small { color: var(--ink-3); font-size: 13px; }
 .track { display: none; }
 .track.on { display: grid; }
+/* Code blocks */
+.code { margin-top: 10px; border-radius: 11px; overflow: hidden; border: 1px solid #22394a; background: #13232b; }
+.code .cbar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; background: #1b3139; color: #9fb3bb; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.code .fcopy { color: #e5ecef; }
+.code .fcopy:hover { background: rgba(255,255,255,.1); }
+.code pre { margin: 0; padding: 12px 14px; color: #e5ecef; font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
 /* Copyable form fields */
 .fields { display: grid; gap: 6px; margin-top: 10px; }
 .fld { display: grid; grid-template-columns: 110px 1fr 36px; align-items: start; gap: 10px; background: color-mix(in srgb, var(--c-soft) 55%, #fff); border: 1px solid color-mix(in srgb, var(--c) 22%, var(--line)); border-radius: 10px; padding: 8px 8px 8px 12px; }
@@ -256,7 +262,9 @@ footer a { color: var(--ink-2); text-decoration: none; }
 footer a:hover { color: var(--lava-ink); }
 .reset { background: none; border: 0; color: var(--ink-3); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
 
-@media (max-width: 1520px) { .top nav { display: none; } .top .btn.lava { margin-left: auto; } }
+@media (max-width: 1520px) { .top nav { display: none; } .top .btn.toplink { margin-left: auto; } }
+.top .btn.toplink { font-size: 13px; padding: 7px 13px; }
+@media (max-width: 640px) { .top .btn.toplink { display: none; } .top .btn.lava { margin-left: auto; } }
 @media (max-width: 980px) {
   .tiles.more, .tiles.any { grid-template-columns: 1fr 1fr; }
   .journey { flex-wrap: wrap; justify-content: center; row-gap: 16px; }
@@ -348,6 +356,7 @@ footer a:hover { color: var(--lava-ink); }
 <path d="M246.744 286.125C246.743 224.929 197.938 175.293 137.646 175.064C197.938 174.835 246.744 125.196 246.744 64C246.744 64 246.744 64 246.744 64C246.744 125.338 295.778 175.063 356.263 175.063C295.778 175.063 246.744 224.787 246.744 286.125Z" fill="#FF5F46"/>
 </svg><span>Genie One workshop</span></a>
   <nav id="topnav"></nav>
+  <a class="btn ghost toplink" href="builders.html">Builders session</a>
   <a class="btn lava" href="https://dbc-bb5db0b2-8793.cloud.databricks.com/one?o=7474645628630212" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-ext"/></svg>Open the workspace</a>
 </div></header>
 
@@ -447,20 +456,14 @@ const CH = [
     { t: 'Find the slow agents', where: ['Search bar', 'DA operations'], p: 'Which port agents take longest to send the FDA after sailing?', check: 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).' },
     { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'Click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'This dashboard uses the DA audit agent, so dashboard filters do not carry into the chat: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
    ]},
- { id: 'ch5', c: 'blue', icon: 'i-memory', k: 'Chapter 5', t: 'Ask Genie to remember', d: 'Memory, past chats',
-   why: 'Tell Genie once what you always say, and it uses it in every new chat, only for you.',
-   steps: [
-    { t: 'Tell Genie what to remember', p: 'Remember that I want amounts in euro, and that I am the account manager for Atlas Ocean Transport.', check: 'Genie One saves the memory, only for you.', docs: [['Personalize Genie One', 'genie-one/personalization']] },
-    { t: 'See it used', where: ['New chat'], p: 'How is my customer doing?', text: 'You did not name the customer. Thumbs up or down on the memory citation tells Genie if it was right. Genie One also recalls your past conversations.', check: 'An answer for Atlas Ocean Transport in euro, citing your memory: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught, ~EUR 186k savings found.' }
-   ]},
- { id: 'ch6', c: 'green', icon: 'i-skill', k: 'Chapter 6', t: 'Skills', d: 'Team recipes',
+ { id: 'ch5', c: 'green', icon: 'i-skill', k: 'Chapter 5', t: 'Skills', d: 'Team recipes',
    why: 'A skill is what you always do, written once: every review comes out the same, for everyone.',
    steps: [
     { t: 'Run a team skill', p: '/customer-review Atlas Ocean Transport', text: 'A <span class="term">skill</span> is a recipe the team wrote once, so every customer review looks the same.', check: 'A one-page review: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught (57 lines to dispute), ~EUR 186k savings found against benchmarks, FDA turnaround slightly better than the platform average, and next steps.', docs: [['Skills', 'genie-one/skills']] },
     { t: 'Read the recipe', where: ['Customizations', 'Skills', 'customer-review'], text: 'It is a text file: which metric views, which blocks, which format. Change the file, and every review changes.' },
     { t: 'Create your own skill by asking', p: 'Create a skill that writes a short follow-up email to a customer after their review: the three numbers that matter most and the next steps.', text: 'Your skills are private until you share them.', check: 'A new skill under <b>Customizations</b> &gt; <b>Skills</b>. Try it on Atlas Ocean Transport.' }
    ]},
- { id: 'ch7', c: 'orange', icon: 'i-page', k: 'Chapter 7', t: 'Draft Documents and Collaborate', d: 'Docs, slides, Pages',
+ { id: 'ch6', c: 'orange', icon: 'i-page', k: 'Chapter 6', t: 'Draft Documents and Collaborate', d: 'Docs, slides, Pages',
    why: 'From an answer to something your manager or your customer can read, and business knowledge the whole team shares.',
    steps: [
     { t: 'Draft a document', p: 'Draft a document from the customer review that I can share in a meeting with the customer.', text: 'Run it in the same chat as the customer review.', check: 'A document in a pane next to the chat: edit it, comment on it, see version history. Numbers keep their citations.', docs: [['Documents', 'genie-one/documents']] },
@@ -475,16 +478,22 @@ const CH = [
         ['Page body', '## Definition\n**Cash to master (CTM)** is cash that the port agent delivers to the master on board during the port call, for example for crew wages or small purchases. The agent pays it out and bills it in the final DA (FDA) as a separate line.\n\n## How we check it\nA CTM line must match the amount the master signed for. It is often quoted at 0 in the PDA and billed later, so compare it with the signed receipt in the final DA pack, not only with the quote.\n\n## Where to find it\nExpense category Cash to master in portcall_gold.expense_reconciliation.']],
       check: 'Your draft under <b>Show drafts</b>. Then ask in a new chat: <i>What is CTM?</i> Drafts are only used by Genie for you; once published, for everyone. On an existing Page, <b>Suggest edits</b> proposes a change instead.', docs: [['Pages', 'uc-semantics/pages']] }
    ]},
- { id: 'ch8', c: 'lava', icon: 'i-clock', k: 'Chapter 8', t: 'Schedule and automate', d: 'Scheduled tasks',
+ { id: 'ch7', c: 'lava', icon: 'i-clock', k: 'Chapter 7', t: 'Schedule and automate', d: 'Scheduled tasks',
    why: 'Now it runs without you.',
    steps: [
-    { t: 'Schedule the customer review', p: 'On the first Monday of every month at 8:00, prepare the customer review for Atlas Ocean Transport with the document and the slide deck for the customer meeting, and email it to me and to my colleague Darius.', check: 'A task under <b>Schedules</b>. Each run posts the result in a chat thread and emails it to you with the visualizations and a PDF.', note: 'The docs describe the email to the task owner only. If your colleague does not get it, share the document and the deck with them instead (chapter 7).', docs: [['Scheduled tasks', 'genie-one/scheduled-tasks']] },
+    { t: 'Schedule the customer review', p: 'On the first Monday of every month at 8:00, prepare the customer review for Atlas Ocean Transport with the document and the slide deck for the customer meeting, and email it to me and to my colleague Darius.', check: 'A task under <b>Schedules</b>. Each run posts the result in a chat thread and emails it to you with the visualizations and a PDF.', docs: [['Scheduled tasks', 'genie-one/scheduled-tasks']] },
     { t: 'Run it now', where: ['Schedules', 'your task', 'Run now'], text: 'No need to wait for the first Monday. Edit the title, instructions or time zone in the same place.' }
    ]},
- { id: 'ch9', c: 'blue', icon: 'i-upload', k: 'Chapter 9', t: 'Bring your own file', d: 'Upload and combine',
+ { id: 'ch8', c: 'blue', icon: 'i-upload', k: 'Chapter 8', t: 'Bring your own file', d: 'Upload and combine',
    why: 'A customer sends a spreadsheet: combine it with the governed data, in the same chat.',
    steps: [
     { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Atlas Ocean Transport sent its planned port calls for next quarter. Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a>, add it to a chat, then ask:', p: 'Using the uploaded file of planned port calls from Atlas Ocean Transport, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] }
+   ]},
+ { id: 'ch9', c: 'green', icon: 'i-memory', k: 'Chapter 9', t: 'Ask Genie to remember', d: 'Memory, past chats',
+   why: 'Tell Genie once what you always say, and it uses it in every new chat, only for you.',
+   steps: [
+    { t: 'Tell Genie what to remember', p: 'Remember that I want amounts in Japanese yen, and that I am the account manager for Atlas Ocean Transport.', check: 'Genie One saves the memory, only for you.', docs: [['Personalize Genie One', 'genie-one/personalization']] },
+    { t: 'See it used', where: ['New chat'], p: 'How is my customer doing?', text: 'You did not name the customer. Thumbs up or down on the memory citation tells Genie if it was right. Genie One also recalls your past conversations.', check: 'An answer for Atlas Ocean Transport in yen, citing your memory. In euro: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught, ~EUR 186k savings found. Our data has no yen rate, so Genie converts with a rate it states: check it.' }
    ]},
  { id: 'ch10', c: 'navy', icon: 'i-live', k: 'Chapter 10', t: 'Anywhere', d: 'Phone, desktop, Slack, Teams',
    why: 'The same Genie and the same permissions, where people already work.', tiles: true }
@@ -502,7 +511,7 @@ const ANY = [
 const TEAMS = [
   { id: 'da', t: 'Disbursement Accounts', c: 'lava', icon: 'i-check', titles: ['Disbursement accounts'], agents: ['DA audit', 'DA operations'], domain: 'Disbursement Accounts', qs: [
     ['Who to call first', 'DA audit', 'Which port agents have the most lines to dispute?', 'Pierhead Agency Rotterdam (27 lines, ~EUR 37k), Compass Ship Agency Rotterdam (22, ~EUR 21k), Bayview Maritime Antwerp (20, ~EUR 12k).'],
-    ['Dispute email', 'Home chat', 'Draft a polite dispute email to Pierhead Agency Rotterdam for the OVER_QUOTE lines of port call 20217, citing the invoice page of each line.', 'An email listing 6 lines with their invoice page: Port dues (page 2), Light dues (3), Pilotage (4: quoted 2,500, billed 2,730), Towage (5), Garbage removal (8), Crew change (9); about EUR 1,342 above the quote in total. To reuse it for every port call, save it as a skill (chapter 6 shows how).']]},
+    ['Dispute email', 'Home chat', 'Draft a polite dispute email to Pierhead Agency Rotterdam for the OVER_QUOTE lines of port call 20217, citing the invoice page of each line.', 'An email listing 6 lines with their invoice page: Port dues (page 2), Light dues (3), Pilotage (4: quoted 2,500, billed 2,730), Towage (5), Garbage removal (8), Crew change (9); about EUR 1,342 above the quote in total. To reuse it for every port call, save it as a skill (chapter 5 shows how).']]},
   { id: 'pa', t: 'Port Analysis', c: 'blue', icon: 'i-chart', titles: ['Port analyst'], agents: ['Port costs and benchmarks'], domain: 'Port Analysis', qs: [
     ['Most expensive ports', 'Port costs and benchmarks', 'Which ports have the highest cost per call?', 'Hamburg (~EUR 38.5k, 26 calls), Singapore (~EUR 37.1k, 36 calls), Houston (~EUR 36.3k, 10 calls).'],
     ['Savings by category', 'Port costs and benchmarks', 'Where are the biggest savings against the benchmark, by expense category?', 'Port dues (~EUR 400k), Towage (~EUR 227k), Pilotage (~EUR 101k).'],
@@ -542,10 +551,10 @@ const TEAMS = [
 
 const CAPS = [
   { c: 'blue', icon: 'i-one', t: 'Land and find', items: [['Branded home page', 'ch1'], ['For you and favorites', 'ch1'], ['Search', 'ch1'], ['Discover', 'ch2'], ['Domains', 'ch2', 'pp'], ['Pages', 'ch2', 'beta'], ['Certified assets', 'ch2'], ['Request access', 'ch2']] },
-  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch9']] },
+  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch8']] },
   { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['Pick an agent', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch4']] },
-  { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch5'], ['Past conversations', 'ch5'], ['Team skills', 'ch6'], ['Your own skills', 'ch6']] },
-  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch7'], ['Slides', 'ch7', 'beta'], ['Share a chat', 'ch7'], ['Agent from a chat', 'ch7'], ['Draft a Page', 'ch7'], ['Scheduled tasks', 'ch8']] },
+  { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch9'], ['Past conversations', 'ch9'], ['Team skills', 'ch5'], ['Your own skills', 'ch5']] },
+  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Agent from a chat', 'ch6'], ['Draft a Page', 'ch6'], ['Scheduled tasks', 'ch7']] },
   { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch10'], ['Desktop', 'ch10'], ['Chrome new tab', 'ch10', 'beta'], ['Slack', 'ch10'], ['Microsoft Teams', 'ch10']] }
 ];
 
@@ -585,7 +594,7 @@ function personaH() {
     <div class="who"><span class="av">${ic('i-users', 'lg')}</span><b>${PERSONA.who}</b><small>${PERSONA.sub}</small><a class="def" href="${D}genie-one/" target="_blank" rel="noopener">${PERSONA.def}</a></div>
     <div class="col yes"><h4>${ic('i-check', 'sm')}We do</h4><ul>${li(PERSONA.do, 'y')}</ul></div>
     <div class="col no"><h4>${ic('i-alert', 'sm')}We don't</h4><ul>${li(PERSONA.dont, 'n')}</ul></div>
-  </div><p class="goal">${PERSONA.goal} The data team prepared the data, the certified metrics and the agents. <b>We ask, and we add what we know.</b></p>`;
+  </div><p class="goal">${PERSONA.goal} ${PERSONA.close || 'The data team prepared the data, the certified metrics and the agents. <b>We ask, and we add what we know.</b>'}</p>`;
 }
 
 /* ---------- render ---------- */
@@ -609,6 +618,7 @@ function stepH(ch, s, i) {
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
       ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
+      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${esc(v)}</pre></div>`).join('') : ''}
       ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${esc(v).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
       ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
       ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
@@ -647,7 +657,7 @@ function capsH() {
       <ul>${c.items.map(([t, h, p]) => `<li><a href="#${h}">${t}${pillH(p)}</a></li>`).join('')}</ul></div>`).join('')}</div>
     <div class="legend" style="margin-left:62px">${pillH('beta')} ${pillH('pp')} No label: the docs show no preview label.</div>
     <h3 class="more-h" style="margin:28px 0 10px 62px;font-size:18px">More to explore after today</h3>
-    <div class="tiles more">${MORE.map(([t, d, l, p]) => `<div class="tile"><b>${t}${pillH(p)}</b><p>${d}</p><a href="${D}${l}" target="_blank" rel="noopener">Docs</a></div>`).join('')}</div>
+    <div class="tiles more">${MORE.map(([t, d, l, p]) => `<div class="tile"><b>${t}${pillH(p)}</b><p>${d}</p><a href="${/^(https?:|\.\/)/.test(l) ? l : D + l}" target="_blank" rel="noopener">${/^(https?:|\.\/)/.test(l) ? 'Open' : 'Docs'}</a></div>`).join('')}</div>
   </section>`;
 }
 
