@@ -178,6 +178,7 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 
 /* Teams in chapter 4 */
 .roster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 16px 62px; }
+#tracks .track { margin-left: 62px; }
 .team { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; row-gap: 2px; align-items: center; border-top: 3px solid var(--c); }
 .team .ti { grid-row: span 2; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); }
 .team b { font-size: 15px; }
@@ -378,10 +379,14 @@ const CH = [
     { t: 'Zoom in on Rotterdam', p: 'Only for Rotterdam, per month, as a chart', text: 'Use the expand icon on the chart to open it in the side panel.', check: 'A monthly chart of the over-invoiced amount in Rotterdam (EUR 88k in total). The highest month is January 2025 (~EUR 19k).' },
     { t: 'Ask what to do about it', p: 'What do you recommend we do here for Rotterdam?', text: 'From the numbers to a decision. Check that every recommendation comes with a number and a source.', check: 'Recommendations from the data, for example: dispute the <b>49 lines</b> marked dispute (~EUR 58k), most of them from Pierhead Agency Rotterdam (27 lines) and Compass Ship Agency Rotterdam (22 lines); look first at Port dues (~EUR 43k) and Towage (~EUR 21k); negotiate the <b>55 quote lines</b> above the benchmark before the next calls (~EUR 44k potential saving); check the payment on hold. The wording varies from run to run.' }
    ]},
- { id: 'ch4', c: 'lava', icon: 'i-agent', k: 'Chapter 4', t: 'Specialists', d: 'Your team, your agent',
-   why: 'Every team has its own <span class="term">Genie Agent</span>, in its own domain. Find your team below, open its agent from the search bar, and ask its questions.', teams: true,
+ { id: 'ch4', c: 'lava', icon: 'i-agent', k: 'Chapter 4', t: 'Specialists', d: 'Agents and dashboards',
+   why: 'A Genie Agent knows one area really well. Dashboards and chat are the same thing: click what you see, ask why.',
    steps: [
-    { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'Everyone: click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'This dashboard uses the DA audit agent, so dashboard filters do not carry into the chat: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
+    { t: 'Pick an agent: DA audit', where: ['Search bar', 'DA audit'], p: 'Which payments are on hold and why?', text: 'Select the <span class="term">Genie Agent</span> in the search bar, or ask on the home page and let Genie One pick it.', check: '3 final DAs on hold: Piraeus and Rotterdam (bank account differs from the master data), Antwerp (account, SWIFT and date read with low confidence, so a person checks before paying).', docs: [['Genie Agents', 'genie-agents/']] },
+    { t: 'Go to line level, with the evidence', p: 'Show me the pilotage line of port call 20217', check: 'Quoted 2,500, final 2,730: +9.2%, verdict <span class="term">OVER_QUOTE</span>, action review, from invoice page 4.' },
+    { t: 'Negotiate before the call', where: ['Search bar', 'Port costs and benchmarks'], p: 'Which quotes are more than 10% above the benchmark, and how much could we save?', check: '<b>503</b> flagged quote lines, about <b>EUR 558k</b> potential saving.' },
+    { t: 'Find the slow agents', where: ['Search bar', 'DA operations'], p: 'Which port agents take longest to send the FDA after sailing?', check: 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).' },
+    { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'Click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'This dashboard uses the DA audit agent, so dashboard filters do not carry into the chat: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
    ]},
  { id: 'ch5', c: 'blue', icon: 'i-memory', k: 'Chapter 5', t: 'Ask Genie to remember', d: 'Memory, past chats',
    why: 'Tell Genie once what you always say, and it uses it in every new chat, only for you.',
@@ -436,36 +441,38 @@ const ANY = [
 ];
 
 const TEAMS = [
-  { id: 'da', t: 'Disbursement Accounts', c: 'lava', icon: 'i-check', titles: ['Disbursement Accounts Supervisor'], agents: ['DA audit', 'DA operations'], domain: 'Disbursement Accounts', qs: [
-    ['Line level, with the evidence', 'DA audit', 'Show me the pilotage line of port call 20217', 'Quoted 2,500, final 2,730: +9.2%, verdict <span class="term">OVER_QUOTE</span>, action review, from invoice page 4.'],
-    ['Slow port agents', 'DA operations', 'Which port agents take longest to send the FDA after sailing?', 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).'],
+  { id: 'da', t: 'Disbursement Accounts', c: 'lava', icon: 'i-check', titles: ['Disbursement accounts'], agents: ['DA audit', 'DA operations'], domain: 'Disbursement Accounts', qs: [
+    ['Who to call first', 'DA audit', 'Which port agents have the most lines to dispute?', 'Pierhead Agency Rotterdam (27 lines, ~EUR 37k), Compass Ship Agency Rotterdam (22, ~EUR 21k), Bayview Maritime Antwerp (20, ~EUR 12k).'],
     ['Dispute email', 'Home chat', 'Draft a polite dispute email to Pierhead Agency Rotterdam for the OVER_QUOTE lines of port call 20217, citing the invoice page of each line.', 'An email listing 6 lines with their invoice page: Port dues (page 2), Light dues (3), Pilotage (4: quoted 2,500, billed 2,730), Towage (5), Garbage removal (8), Crew change (9); about EUR 1,342 above the quote in total. To reuse it for every port call, save it as a skill (chapter 6 shows how).']]},
-  { id: 'pa', t: 'Port Analysis', c: 'blue', icon: 'i-chart', titles: ['Port Analyst', 'Junior Port Analyst'], agents: ['Port costs and benchmarks'], domain: 'Port Analysis', qs: [
-    ['Negotiate before the call', 'Port costs and benchmarks', 'Which quotes are more than 10% above the benchmark, and how much could we save?', '<b>503</b> flagged quote lines, about <b>EUR 558k</b> potential saving.'],
+  { id: 'pa', t: 'Port Analysis', c: 'blue', icon: 'i-chart', titles: ['Port analyst'], agents: ['Port costs and benchmarks'], domain: 'Port Analysis', qs: [
     ['Most expensive ports', 'Port costs and benchmarks', 'Which ports have the highest cost per call?', 'Hamburg (~EUR 38.5k, 26 calls), Singapore (~EUR 37.1k, 36 calls), Houston (~EUR 36.3k, 10 calls).'],
+    ['Savings by category', 'Port costs and benchmarks', 'Where are the biggest savings against the benchmark, by expense category?', 'Port dues (~EUR 400k), Towage (~EUR 227k), Pilotage (~EUR 101k).'],
     ['Quotes to negotiate now', 'Port costs and benchmarks', 'Which open quotes are flagged above the benchmark?', 'The 7 submitted quote lines above their benchmark, with the gap and the reason.']]},
-  { id: 'fi', t: 'Finance and Payments', c: 'green', icon: 'i-shield', titles: ['Finance & Accounting Lead', 'Payment Operations Team Lead', 'Junior Finance Operations Analyst'], agents: ['DA audit'], domain: 'Finance and Payments', qs: [
+  { id: 'fi', t: 'Finance and Payments', c: 'green', icon: 'i-shield', titles: ['Finance and accounting', 'Payment operations', 'Finance operations analyst'], agents: ['DA audit'], domain: 'Finance and Payments', qs: [
     ['Bank details check', 'DA audit', 'How many final DA packs did we check before payment, and how many bank details did not match?', '24 packs checked, 3 with bank details that do not match the platform, so 3 payments on hold.'],
     ['Money on hold', 'DA audit', 'Which payments are on hold, for how much, and why?', 'About <b>EUR 49k</b> on hold: Bayview Maritime Antwerp (~EUR 18.6k), Quayside Shipping Agents Piraeus (~EUR 18.1k), Compass Ship Agency Rotterdam (~EUR 12.4k); the bank account differs, and for Antwerp also SWIFT and date.'],
     ['By currency', 'DA audit', 'What is the total final amount of the checked DAs per currency?', 'EUR: 19 DAs, ~581k. USD: 5 DAs, ~193k (in USD).']]},
-  { id: 'sa', t: 'Sales', c: 'orange', icon: 'i-target', titles: ['Account Executive', 'Regional Sales Director'], agents: ['Customer value'], domain: 'Sales', qs: [
+  { id: 'sa', t: 'Sales', c: 'orange', icon: 'i-target', titles: ['Account executive', 'Regional sales'], agents: ['Customer value'], domain: 'Sales', qs: [
     ['Value delivered', 'Customer value', 'Rank customers by over-invoicing caught', 'Atlas Ocean Transport (~EUR 96k), Coral Sea Maritime (~EUR 52k), Northsea Shipping (~EUR 49k).'],
     ['Upsell: savings left', 'Customer value', 'Which customers could save the most against benchmarks?', 'Atlas Ocean Transport (~EUR 186k), Coral Sea Maritime (~EUR 139k), Ionian Navigation (~EUR 107k).'],
-    ['Per region', 'Customer value', 'Which regions bring the most spend under management?', 'North Europe (~EUR 4.22M, 123 port calls), Mediterranean (~EUR 3.58M, 124), Asia (~EUR 2.25M, 67).']]},
-  { id: 'cs', t: 'Customer Success', c: 'blue', icon: 'i-users', titles: ['Customer Success'], agents: ['Customer value', 'DA operations'], domain: 'Customer Success', qs: [
+    ['Per region', 'Customer value', 'Which regions bring the most spend under management?', 'North Europe (~EUR 4.22M, 123 port calls), Mediterranean (~EUR 3.58M, 124), Asia (~EUR 2.25M, 67).'],
+    ['One customer', 'Customer value', 'Give me a value summary for Atlas Ocean Transport', '71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught, ~EUR 186k savings found, 57 lines to dispute.']]},
+  { id: 'cs', t: 'Customer Success', c: 'blue', icon: 'i-users', titles: ['Customer success'], agents: ['Customer value', 'DA operations'], domain: 'Customer Success', qs: [
     ['Waiting customers', 'DA operations', 'Which customers wait longest for the FDA after sailing?', 'Meridian Tankers (~137 h), Baltic Star Lines (~132 h), Northsea Shipping (~127 h).'],
+    ['Payments on hold', 'DA audit', 'Which payments are on hold and why?', '3: Piraeus (account), Antwerp (account, SWIFT and date), Rotterdam (account).'],
+    ['Disputes for one customer', 'Customer value', 'How many lines should be disputed for Atlas Ocean Transport?', '57.'],
     ['Our biggest customer', 'DA operations', 'For Atlas Ocean Transport, how fast do we send the FDA after sailing, compared with the average?', '121 hours for Atlas Ocean Transport against 123 hours on average: slightly better.']]},
-  { id: 'pt', t: 'Product and Technology', c: 'navy', icon: 'i-terminal', titles: ['Chief Product & Technology Officer'], agents: ['Document AI quality'], domain: 'Product and Technology', qs: [
+  { id: 'pt', t: 'Product and Technology', c: 'navy', icon: 'i-terminal', titles: ['Product and technology'], agents: ['Document AI quality'], domain: 'Product and Technology', qs: [
     ['Documents processed', 'Document AI quality', 'How many documents and pages were processed, by type?', '24 each of final DA pack (234 pages), PDA quote (24 pages) and statement of facts (24 pages).'],
     ['Extraction confidence', 'Document AI quality', 'What is the mean confidence of the page map and of the bank extraction?', 'About 0.99 and 0.99; classification agreement 1.0; parse error rate 0.'],
     ['Rules against analysts', 'Document AI quality', 'Where do the rule verdicts agree least with the analysts?', 'Cash to master (~88%), Fresh water (~90%), Customs clearance (~90%); 91.3% overall.']]},
-  { id: 'co', t: 'Compliance', c: 'lava', icon: 'i-cert', titles: ['Head of Compliance'], agents: ['DA audit', 'People and Culture'], domain: 'Finance and Payments, People and Culture', qs: [
+  { id: 'co', t: 'Compliance', c: 'lava', icon: 'i-cert', titles: ['Compliance'], agents: ['DA audit', 'People and Culture'], domain: 'Finance and Payments, People and Culture', qs: [
     ['Payment controls', 'DA audit', 'How does the bank details check work, and how many packs failed it?', 'Cites the Page <i>Bank details check</i>; 3 of the 24 packs checked failed it and their payments are on hold.'],
     ['Mandatory training', 'People and Culture', 'Which teams are behind on mandatory compliance training?', 'Sales: 25 courses overdue, 58% completed. Every other team is above 88%.']]},
-  { id: 'ct', t: 'Content', c: 'orange', icon: 'i-text', titles: ['Head of Content'], agents: ['Home chat'], domain: 'General', qs: [
+  { id: 'ct', t: 'Content', c: 'orange', icon: 'i-text', titles: ['Content'], agents: ['Home chat'], domain: 'General', qs: [
     ['Headline numbers', 'Home chat', 'Give me three headline numbers about the value we delivered to customers, for a blog post.', 'About EUR 12.4M spend managed over 395 port calls, ~EUR 461k over-invoicing caught, ~EUR 898k savings found against benchmarks.'],
     ['A post, ready to edit', 'Home chat', 'Write a short LinkedIn post with these numbers, without naming any customer.', 'A short post with the numbers above and no customer names. Mock data: do not publish.']]},
-  { id: 'pc', t: 'People and Culture', c: 'green', icon: 'i-users', titles: ['Vice President of People and Culture', 'Human Resources Generalist'], agents: ['People and Culture'], domain: 'People and Culture', qs: [
+  { id: 'pc', t: 'People and Culture', c: 'green', icon: 'i-users', titles: ['People and culture', 'HR generalist'], agents: ['People and Culture'], domain: 'People and Culture', qs: [
     ['Who we are', 'People and Culture', 'How many people do we have per department?', '203 people: Operations 47, Engineering 40, Sales 30, Port Analysis 28, Customer Success 26, Finance 15, HR 9, Management 8.'],
     ['Attrition, and why', 'People and Culture', 'Which departments have the highest attrition, and why do people leave?', 'Customer Success: ~34% a year (18 leavers), mostly for workload (10 of 18).'],
     ['Time to fill', 'People and Culture', 'How long does it take to fill a role, by department?', 'Engineering ~60 days; every other department 35 to 41 days.'],
@@ -477,7 +484,7 @@ const TEAMS = [
 const CAPS = [
   { c: 'blue', icon: 'i-one', t: 'Land and find', items: [['Branded home page', 'ch1'], ['For you and favorites', 'ch1'], ['Search', 'ch1'], ['Discover', 'ch2'], ['Domains', 'ch2', 'pp'], ['Pages', 'ch2', 'beta'], ['Certified assets', 'ch2'], ['Request access', 'ch2']] },
   { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch9']] },
-  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['An agent per team', 'ch4'], ['Ask Genie on dashboards', 'ch4']] },
+  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['Pick an agent', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch4']] },
   { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch5'], ['Past conversations', 'ch5'], ['Team skills', 'ch6'], ['Your own skills', 'ch6']] },
   { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch7'], ['Slides', 'ch7', 'beta'], ['Share a chat', 'ch7'], ['Agent from a chat', 'ch7'], ['Draft a Page', 'ch7'], ['Scheduled tasks', 'ch8']] },
   { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch10'], ['Desktop', 'ch10'], ['Chrome new tab', 'ch10', 'beta'], ['Slack', 'ch10'], ['Microsoft Teams', 'ch10']] }
@@ -558,15 +565,20 @@ function chapterH(ch) {
     return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="tiles any">${ANY.map(a => `<div class="tile"><div class="ib${a.brand ? ' brand' : ''}">${a.brand ? BRANDS[a.brand] : ic(a.icon)}</div>
       <b>${a.t}${pillH(a.pill)}</b><p>${a.d}</p><a href="${D}${a.l}" target="_blank" rel="noopener">Docs</a></div>`).join('')}</div></section>`;
   }
-  return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}${ch.teams ? teamsH(ch) : ''}<div class="steps"${ch.teams ? ' style="margin-top:12px"' : ''}>${ch.steps.map((s, i) => stepH(ch, s, ch.teams ? TEAMS.length : i)).join('')}</div></section>`;
+  return `<section class="chapter c-${ch.c}" id="${ch.id}">${head}<div class="steps">${ch.steps.map((s, i) => stepH(ch, s, i)).join('')}</div></section>`;
 }
-function teamsH(ch) {
-  return `<div class="roster">${TEAMS.map((t, i) => `<button class="team c-${t.c}${i ? '' : ' on'}" data-team="${t.id}">
+function tracksH() {
+  if (!TEAMS.length) return '';
+  return `<section class="chapter c-green" id="tracks">
+    <div class="sec-h"><span class="num">${ic('i-users', 'lg')}</span><div><div class="k">Your team</div><h2>Department tracks</h2></div></div>
+    <p class="sec-why">15 minutes with your own team's agent. Pick your team, ask, then check the answer.</p>
+    <div class="roster">${TEAMS.map((t, i) => `<button class="team c-${t.c}${i ? '' : ' on'}" data-team="${t.id}">
       <span class="ti">${ic(t.icon)}</span><b>${t.t}</b><small>${t.titles.join(' · ')}</small>
       <span class="ag">${t.agents.map(a => `<i>${a}</i>`).join('')}</span></button>`).join('')}</div>
     ${TEAMS.map((t, i) => `<div class="steps track c-${t.c}${i ? '' : ' on'}" id="track-${t.id}">
       <div class="trackhead c-${t.c}"><span class="ti">${ic(t.icon)}</span><div><b>${t.t}</b><small>Domain: ${t.domain} · Agent${t.agents.length > 1 ? 's' : ''}: ${t.agents.join(', ')}</small></div></div>
-      ${t.qs.map(([h, agent, q, a], j) => stepH({ id: 'tm-' + t.id }, { t: h, where: agent === 'Home chat' ? ['Home', 'Ask'] : ['Search bar', agent], p: q, check: a }, j).replace(/<span class="sid">[^<]*<\/span>/, `<span class="sid">${j + 1}</span>`)).join('')}</div>`).join('')}`;
+      ${t.qs.map(([h, agent, q, a], j) => stepH({ id: 'tm-' + t.id }, { t: h, where: agent === 'Home chat' ? ['Home', 'Ask'] : ['Search bar', agent], p: q, check: a }, j).replace(/<span class="sid">[^<]*<\/span>/, `<span class="sid">${j + 1}</span>`)).join('')}</div>`).join('')}
+  </section>`;
 }
 function capsH() {
   return `<section class="chapter c-navy" id="capabilities">
@@ -584,8 +596,8 @@ const STORY = CH;
 $('#strip').innerHTML = STORY.map((ch, i) => `<a href="#${ch.id}" class="stop c-${ch.c}" data-ch="${ch.id}" title="${ch.t}: ${ch.d}">
   <span class="ring"><span class="dot">${ic(ch.icon)}</span></span><span class="ok">${ic('i-check')}</span>
   <span class="n">${i ? String(i).padStart(2, '0') : 'START'}</span><span class="t">${ch.t}</span></a>`).join('');
-$('#topnav').innerHTML = STORY.slice(1).map(ch => `<a href="#${ch.id}" class="c-${ch.c}">${ch.t}</a>`).join('');
-$('#main').innerHTML = CH.map(chapterH).join('') + capsH();
+$('#topnav').innerHTML = STORY.slice(1).map(ch => `<a href="#${ch.id}" class="c-${ch.c}">${ch.t}</a>`).join('') + (TEAMS.length ? '<a href="#tracks" class="c-green">Tracks</a>' : '');
+$('#main').innerHTML = CH.slice(0, 5).map(chapterH).join('') + tracksH() + CH.slice(5).map(chapterH).join('') + capsH();
 
 // glossary terms are marked in the text with .term
 document.querySelectorAll('.term').forEach(el => { el.tabIndex = 0; });
