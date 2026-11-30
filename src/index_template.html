@@ -119,6 +119,9 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .foot-links { margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
 .foot-links a { color: var(--ink-3); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
 .foot-links a:hover { color: var(--c); }
+.step .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.btn.tab { background: var(--c); color: #fff; font-size: 13.5px; padding: 8px 15px; }
+.btn.tab:hover { filter: brightness(1.1); }
 .note { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); background: var(--orange-soft); border-radius: 8px; padding: 6px 10px; }
 
 .pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px; }
@@ -248,6 +251,8 @@ footer a:hover { color: var(--lava-ink); }
 
 <script>
 const D = 'https://docs.databricks.com/aws/en/';
+const WS = '{{WORKSPACE_URL}}';
+const wsTab = tab => WS.replace('/one?', `/one/${tab}?`);
 
 // Glossary: shown as a short popup on click
 const TERMS = {
@@ -276,7 +281,7 @@ const CH = [
    why: 'One page for everything that is shared with you: agents, dashboards, apps and data.',
    steps: [
     { t: 'Look around the home page', where: ['Genie One home'], text: 'The logo, colors, welcome text and pinned agents and dashboard are set by an admin for everyone. Below them: <b>Recently opened</b>, <b>Favorites</b>, <b>Recently shared</b> and <b>Trending</b>.', docs: [['Customize the home page', 'genie-one/customize-genie-homepage'], ['Find assets', 'genie-one/find-assets']] },
-    { t: 'Search for an asset', where: ['Search bar'], p: 'payments on hold', text: 'Clicking the search bar lists the Genie Agents shared with you. Type to find agents, dashboards, tables and Pages.', check: 'Assets that match, for example the <b>DA audit</b> agent and the payment tables. Star one to keep it in <b>Favorites</b>.', docs: [['Search', 'genie-one/find-assets']] }
+    { t: 'Open Agents and Library', links: [['Open Agents', 'agents'], ['Open Library', 'library']], text: 'Two tabs of Genie One: <b>Agents</b> for the Genie Agents shared with you, <b>Library</b> for the rest of your assets. Star one to keep it in <b>Favorites</b>.', docs: [['Find assets', 'genie-one/find-assets']] }
    ]},
  { id: 'ch2', c: 'green', icon: 'i-grid', k: 'Chapter 2', t: 'Find', d: 'Discover and Pages',
    why: 'Before anyone asks a question, they need to know what exists and what it means. Nobody needs a catalog or schema name.',
@@ -412,6 +417,7 @@ function stepH(ch, s, i) {
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
       ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.p ? promptH(s.p) : ''}
+      ${s.links ? `<div class="links">${s.links.map(([t, tab]) => `<a class="btn tab" href="${wsTab(tab)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
       ${s.note ? `<div class="note">${s.note}</div>` : ''}
       ${s.check ? `<details class="check"><summary>What you should see</summary><div class="a">${s.check}</div></details>` : ''}
       ${docs}
