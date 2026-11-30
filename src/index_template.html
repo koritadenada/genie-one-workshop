@@ -163,6 +163,8 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .pers .av { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; margin-bottom: 6px; }
 .pers .who b { font-size: 20px; letter-spacing: -.01em; }
 .pers .who small { color: #c9d6db; font-size: 13px; }
+.pers .who .def { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); color: #e5ecef; font-size: 12.5px; line-height: 1.45; text-decoration: none; }
+.pers .who .def:hover { text-decoration: underline; }
 .pers .col { border-radius: 12px; padding: 14px 16px; }
 .pers .yes { background: var(--green-soft); --k: var(--green); }
 .pers .no { background: var(--lava-soft); --k: var(--lava-ink); }
@@ -334,7 +336,7 @@ const CH = [
    steps: [
     { t: 'Browse by business area', pill: 'pp', pillT: 'Domains: Public Preview', where: ['Discover', 'Browse by domain'], text: 'The data is organized like the company: each team finds its own <span class="term">domain</span>.', check: 'Operations, Port Analysis, Finance, Sales, Customer Success and Engineering, plus <b>General</b> for the terms everyone shares.', docs: [['Discover', 'discover/discover-page']] },
     { t: 'Open a domain', where: ['Discover', 'Operations'], text: 'Operations is the biggest area, so it has subdomains. Look for the <span class="term">certified</span> check mark on tables and <span class="term">metric views</span>.', check: 'Subdomains <b>DA Audit</b> and <b>DA Workflow</b>, the Operations agents, the dashboard and certified tables.' },
-    { t: 'Read a business definition', pill: 'beta', pillT: 'Pages: Beta', where: ['Discover', 'General', 'Pages', 'Final disbursement account (FDA)'], text: 'A <span class="term">Page</span> is written once by the business. Genie One uses published Pages and cites them in its answers.', check: 'The definition, its synonyms and the related data.', docs: [['Pages', 'uc-semantics/pages']] },
+    { t: 'Read a business definition', pill: 'beta', pillT: 'Pages: Beta', links: [['Open the Page FDA', 'discover/pages/2a0b356f-f822-4074-9781-71bea688d0ca', 'isDbOne=true']], where: ['Discover', 'General', 'Pages', 'Final disbursement account (FDA)'], text: 'A <span class="term">Page</span> is written once by the business. Genie One uses published Pages and cites them in its answers.', check: 'The definition, its synonyms and the related data.', docs: [['Pages', 'uc-semantics/pages']] },
     { t: 'Exercise: how is a benchmark chosen?', ex: true, links: [['Open the Page Benchmark', 'discover/pages/9bc3f653-08eb-4cee-a04f-70bdc5b1bf73', 'isDbOne=true']], text: 'Find the Page that explains how a <span class="term">benchmark</span> is chosen. What is the minimum number of past lines it needs?', check: '<b>3 past lines.</b> Page <i>Benchmark</i>: it tries the most specific level first (same port, vessel type, size band and category), then the region, then the port alone.' },
     { t: 'Open a table', where: ['Discover', 'Operations', 'expense_reconciliation'], text: 'Description, column descriptions and certification, in business words. <b>Ask Genie</b> starts a chat about this table.', docs: [['Find assets', 'genie-one/find-assets']] },
     { t: 'See what you cannot read', where: ['Discover', 'Engineering', 'Reference Data', 'vessel'], text: 'Unity Catalog decides what each person sees, in Discover and in every Genie answer.', check: 'Sales, Port Analysis and Customer Success: the description and columns, no rows, and a <b>Request access</b> button that sends the request to the data owner. Engineering: you can read it.' }
@@ -347,7 +349,7 @@ const CH = [
     { t: 'Narrow it down and chart it', p: 'Only for Rotterdam, per month, as a chart', text: 'Use the expand icon on the chart to open it in the side panel.', check: 'A monthly chart of the over-invoiced amount in Rotterdam.' },
     { t: 'Rank ports and agents', p: 'Which ports have the highest over-invoiced amount? And which port agents?', check: 'Ports: Rotterdam (~EUR 88k), Singapore (~EUR 63k), Genoa (~EUR 41k). Agents: Pierhead Agency Rotterdam (~EUR 55k), Breakwater Shipping Singapore (~EUR 37k), Compass Ship Agency Rotterdam (~EUR 33k).' },
     { t: 'Turn it into an action list', p: 'How many final lines should we dispute, and how many need a review?', check: '<b>294</b> to dispute, <b>1,258</b> to review.' },
-    { t: 'Ask what a term means', p: 'What is an OVER_QUOTE verdict?', text: 'It answers from the business Page, not from the internet. Click the citation icon to see the source.', check: 'Cites the Page <i>Verdict</i>: the final line is more than 2% above the quote.' }
+    { t: 'Ask what a term means', p: 'What is an OVER_QUOTE verdict?', links: [['Open the Page Verdict', 'discover/pages/e6c27079-2406-4bd4-9ae4-a0211ff50632', 'isDbOne=true']], text: 'It answers from the business Page, not from the internet. Click the citation icon to see the source.', check: 'Cites the Page <i>Verdict</i>: the final line is more than 2% above the quote.' }
    ]},
  { id: 'ch4', c: 'lava', icon: 'i-agent', k: 'Chapter 4', t: 'Specialists', d: 'Agents and dashboards',
    why: 'A Genie Agent knows one area really well. Dashboards and chat are the same thing: click what you see, ask why.',
@@ -458,18 +460,18 @@ function flowH() {
 
 
 const PERSONA = {
-  who: 'Business users', sub: 'Sales, Port Analysis, Customer Success, Operations',
+  who: 'Business users', sub: 'Sales, Port Analysis, Customer Success, Operations', def: 'Genie One is the simplified Databricks UI for business users: answers from data, without the workspace built for data engineers and scientists.',
   goal: 'We want to know how the business is performing, and what to do next.',
-  do: [['i-target', 'Know the business inside out'], ['i-chat', 'Ask in plain language'], ['i-check', 'Decide what to pay, dispute or negotiate']],
-  dont: [['i-code', 'Write SQL'], ['i-tag', 'Curate data or definitions'], ['i-branch', 'Build pipelines']]
+  do: [['i-target', 'Know the business inside out'], ['i-chat', 'Ask in plain language'], ['i-check', 'Decide what to pay, dispute or negotiate'], ['i-page', 'Share what terms mean, as Pages']],
+  dont: [['i-code', 'Write SQL'], ['i-branch', 'Build pipelines or tables'], ['i-cert', 'Certify data or set up domains']]
 };
 function personaH() {
   const li = (arr, cls) => arr.map(([i, t]) => `<li class="${cls}"><span>${ic(i, 'sm')}</span>${t}</li>`).join('');
   return `<div class="pers">
-    <div class="who"><span class="av">${ic('i-users', 'lg')}</span><b>${PERSONA.who}</b><small>${PERSONA.sub}</small></div>
+    <div class="who"><span class="av">${ic('i-users', 'lg')}</span><b>${PERSONA.who}</b><small>${PERSONA.sub}</small><a class="def" href="${D}genie-one/" target="_blank" rel="noopener">${PERSONA.def}</a></div>
     <div class="col yes"><h4>${ic('i-check', 'sm')}We do</h4><ul>${li(PERSONA.do, 'y')}</ul></div>
     <div class="col no"><h4>${ic('i-alert', 'sm')}We don't</h4><ul>${li(PERSONA.dont, 'n')}</ul></div>
-  </div><p class="goal">${PERSONA.goal} The data team prepared the data, the definitions and the agents. <b>We just ask.</b></p>`;
+  </div><p class="goal">${PERSONA.goal} The data team prepared the data, the certified metrics and the agents. <b>We ask, and we add what we know.</b></p>`;
 }
 
 /* ---------- render ---------- */
