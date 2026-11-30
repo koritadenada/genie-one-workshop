@@ -121,7 +121,7 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 
 /* Capability map */
 .capmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
-.cap { --c: var(--navy); --c-soft: var(--navy-soft); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; border-top: 3px solid var(--c); box-shadow: var(--shadow); }
+.cap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; border-top: 3px solid var(--c); box-shadow: var(--shadow); }
 .cap .h { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
 .cap .h span.ib { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--c-soft); color: var(--c); }
 .cap ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -146,6 +146,15 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .tile a { font-size: 13px; }
 .tiles.more { grid-template-columns: repeat(3, 1fr); }
 
+/* Back to top */
+.totop { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(27,49,57,.38); color: #fff; backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(27,49,57,.18);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s, background .2s; }
+.totop.show { opacity: 1; pointer-events: auto; transform: none; }
+.totop:hover { background: rgba(27,49,57,.75); }
+.totop .ic { width: 22px; height: 22px; stroke-width: 2.2; }
+@media print { .totop { display: none; } }
+
 /* Glossary popups */
 .term { border-bottom: 1.5px dotted var(--ink-3); cursor: help; }
 .pop { position: absolute; z-index: 50; max-width: 300px; background: var(--navy); color: #fff; font-size: 13.5px; line-height: 1.45; padding: 10px 13px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
@@ -158,7 +167,7 @@ footer a { color: var(--ink-2); text-decoration: none; }
 footer a:hover { color: var(--lava-ink); }
 .reset { background: none; border: 0; color: var(--ink-3); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
 
-@media (max-width: 1360px) { .top nav { display: none; } .top .btn.lava { margin-left: auto; } }
+@media (max-width: 1520px) { .top nav { display: none; } .top .btn.lava { margin-left: auto; } }
 @media (max-width: 980px) {
   .strip { grid-template-columns: repeat(5, 1fr); }
   .tiles.more { grid-template-columns: 1fr 1fr; }
@@ -199,10 +208,9 @@ footer a:hover { color: var(--lava-ink); }
   <div class="cta">
     <a class="btn lava" href="{{WORKSPACE_URL}}" target="_blank" rel="noopener"><svg class="ic sm"><use href="#i-ext"/></svg>Open the workspace</a>
     <a class="btn ghost" href="#ch0">Start the story</a>
-    <a class="btn ghost" href="#capabilities">What Genie One can do</a>
+    <a class="btn ghost" href="#capabilities"><svg class="ic sm"><use href="#i-help"/></svg>What can Genie One do?</a>
   </div>
   <div class="facts">
-    <span><svg class="ic sm"><use href="#i-users"/></svg>Work in pairs: one asks, one checks</span>
     <span><svg class="ic sm"><use href="#i-shield"/></svg>You only see the data you are allowed to see</span>
     <span><svg class="ic sm"><use href="#i-db"/></svg>Mock port-call data: same answers every time</span>
   </div>
@@ -212,6 +220,7 @@ footer a:hover { color: var(--lava-ink); }
 <div class="story"><div class="strip" id="strip"></div></div>
 
 <main id="main"></main>
+<a class="totop" id="totop" href="#top" aria-label="Back to the top"><svg class="ic"><use href="#i-up"/></svg></a>
 
 <footer><div class="in">
   <div>Mock data, built for this workshop. Figures are illustrative and not real company results.<br>
@@ -245,11 +254,10 @@ const TERMS = {
 };
 
 const CH = [
- { id: 'ch0', c: 'navy', icon: 'i-flag', k: 'Start', t: 'Before you start', d: 'Sign in, pair up',
-   why: 'Five minutes to get everyone into the same place.',
+ { id: 'ch0', c: 'navy', icon: 'i-flag', k: 'Start', t: 'Before you start', d: 'Sign in, the data',
+   why: 'Two minutes to get into the workspace and meet the data.',
    steps: [
     { t: 'Open the workspace and sign in', where: ['Open the workspace'], text: 'Use the button at the top of this page and sign in with your work email. You land on the Genie One home page.', docs: [['Access Genie One', 'genie-one/access-genie-one']] },
-    { t: 'Pair up', text: 'One person asks, the other checks the answer against <b>What you should see</b>. Swap every chapter. Different pairs on different questions keeps answers fast for everyone.' },
     { t: 'The story of the data', text: 'A port-call cost platform. A <span class="term">port agent</span> quotes the costs of a call (<span class="term">PDA</span>), bills them after the call (<span class="term">FDA</span>), and analysts check every line before the payment goes out. 22 months of mock data, 420 port calls.' }
    ]},
  { id: 'ch1', c: 'blue', icon: 'i-one', k: 'Chapter 1', t: 'Land', d: 'Your home page',
@@ -301,7 +309,7 @@ const CH = [
    steps: [
     { t: 'Draft a document', p: 'Draft a document from this customer review for the customer.', text: 'Run it in the same chat as the customer review.', check: 'A document in a pane next to the chat: edit it, comment on it, see version history. Numbers keep their citations.', docs: [['Documents', 'genie-one/documents']] },
     { t: 'Build a slide deck', pill: 'beta', pillT: 'Beta', p: 'Make a 3-slide deck from this for a quarterly business review.', text: 'Open it with <b>Present</b>. While presenting, <b>Ask Genie</b> about any chart or number.', check: 'A deck under <b>My stuff</b>. Its data is a snapshot from when it was built.', docs: [['Slides', 'genie-one/slides'], ['Artifacts', 'genie-one/artifacts']] },
-    { t: 'Share the conversation', where: ['Share', 'Share chat'], text: 'Add your pair partner and <b>Copy link</b>. They see the whole chat, including later messages. A deck is shared separately, from its own <b>Share</b>.', docs: [['Share a chat', 'genie-one/chat']] },
+    { t: 'Share the conversation', where: ['Share', 'Share chat'], text: 'Add a colleague and <b>Copy link</b>. They see the whole chat, including later messages. A deck is shared separately, from its own <b>Share</b>.', docs: [['Share a chat', 'genie-one/chat']] },
     { t: 'Turn a good chat into an agent', where: ['Under an answer', '...', 'Create Agent'], text: 'When a conversation is worth keeping, it becomes a Genie Agent with its context. Or ask:', p: 'Save this conversation as an agent for over-invoicing in Rotterdam.', check: 'A new Genie Agent. Open it in the workspace to refine its instructions and data.', docs: [['Create an agent from chat', 'genie-one/create-agent-from-chat']] }
    ]},
  { id: 'ch7', c: 'orange', icon: 'i-clock', k: 'Chapter 7', t: 'Automate', d: 'Scheduled tasks',
@@ -403,14 +411,14 @@ function chapterH(ch) {
 function tracksH() {
   return `<section class="chapter c-green" id="tracks">
     <div class="sec-h"><span class="num">${ic('i-users', 'lg')}</span><div><div class="k">Your team</div><h2>Department tracks</h2></div></div>
-    <p class="sec-why">15 minutes with your own team's agent. Pairs ask, then check.</p>
+    <p class="sec-why">15 minutes with your own team's agent. Ask, then check the answer.</p>
     <div class="tabs">${TRACKS.map((t, i) => `<button data-track="${t.id}" class="${i ? '' : 'on'}">${ic(t.icon, 'sm')}${t.t}</button>`).join('')}</div>
     ${TRACKS.map((t, i) => `<div class="steps track${i ? '' : ' on'}" id="track-${t.id}"><div class="where" style="margin:0">Agent ${ic('i-right')}<b>${t.agent}</b></div>${t.qs.map(([h, q, a], j) => stepH({ id: 'tr-' + t.id }, { t: h, p: q, check: a }, j).replace(/<span class="sid">[^<]*<\/span>/, `<span class="sid">${j + 1}</span>`)).join('')}</div>`).join('')}
   </section>`;
 }
 function capsH() {
   return `<section class="chapter c-navy" id="capabilities">
-    <div class="sec-h"><span class="num">${ic('i-grid', 'lg')}</span><div><div class="k">The map</div><h2>What Genie One can do</h2></div></div>
+    <div class="sec-h"><span class="num">${ic('i-help', 'lg')}</span><div><div class="k">The map</div><h2>What can Genie One do?</h2></div></div>
     <p class="sec-why">Everything you will try today. Click one to jump to its step.</p>
     <div class="capmap" style="margin-left:62px">${CAPS.map(c => `<div class="cap c-${c.c}"><div class="h"><span class="ib">${ic(c.icon)}</span>${c.t}</div>
       <ul>${c.items.map(([t, h, p]) => `<li><a href="#${h}">${t}${pillH(p)}</a></li>`).join('')}</ul></div>`).join('')}</div>
@@ -474,6 +482,8 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { pop.remove(); pop = null; } if (e.key === 'Enter' && e.target.classList.contains('term')) showTerm(e.target); });
+const totop = $('#totop');
+addEventListener('scroll', () => totop.classList.toggle('show', scrollY > 600), { passive: true });
 $('#reset').addEventListener('click', () => { Object.keys(store).forEach(k => delete store[k]); save(); document.querySelectorAll('.step.done').forEach(s => s.classList.remove('done')); progress(); });
 
 // highlight the current chapter in the top nav
