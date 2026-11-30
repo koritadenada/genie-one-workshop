@@ -252,7 +252,7 @@ footer a:hover { color: var(--lava-ink); }
 <script>
 const D = 'https://docs.databricks.com/aws/en/';
 const WS = '{{WORKSPACE_URL}}';
-const wsTab = tab => WS.replace('/one?', `/one/${tab}?`);
+const wsTab = (path, q) => WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
 
 // Glossary: shown as a short popup on click
 const TERMS = {
@@ -289,7 +289,7 @@ const CH = [
     { t: 'Browse by business area', pill: 'pp', pillT: 'Domains: Public Preview', where: ['Discover', 'Browse by domain'], text: 'The data is organized like the company: each team finds its own <span class="term">domain</span>.', check: 'Operations, Port Analysis, Finance, Sales, Customer Success and Engineering, plus <b>General</b> for the terms everyone shares.', docs: [['Discover', 'discover/discover-page']] },
     { t: 'Open a domain', where: ['Discover', 'Operations'], text: 'Operations is the biggest area, so it has subdomains. Look for the <span class="term">certified</span> check mark on tables and <span class="term">metric views</span>.', check: 'Subdomains <b>DA Audit</b> and <b>DA Workflow</b>, the Operations agents, the dashboard and certified tables.' },
     { t: 'Read a business definition', pill: 'beta', pillT: 'Pages: Beta', where: ['Discover', 'General', 'Pages', 'Final disbursement account (FDA)'], text: 'A <span class="term">Page</span> is written once by the business. Genie One uses published Pages and cites them in its answers.', check: 'The definition, its synonyms and the related data.', docs: [['Pages', 'uc-semantics/pages']] },
-    { t: 'Exercise: how is a benchmark chosen?', ex: true, text: 'Find the Page that explains how a <span class="term">benchmark</span> is chosen. What is the minimum number of past lines it needs?', check: '<b>3 past lines.</b> Page <i>Benchmark</i>: it tries the most specific level first (same port, vessel type, size band and category), then the region, then the port alone.' },
+    { t: 'Exercise: how is a benchmark chosen?', ex: true, links: [['Open the Page Benchmark', 'discover/pages/9bc3f653-08eb-4cee-a04f-70bdc5b1bf73', 'isDbOne=true']], text: 'Find the Page that explains how a <span class="term">benchmark</span> is chosen. What is the minimum number of past lines it needs?', check: '<b>3 past lines.</b> Page <i>Benchmark</i>: it tries the most specific level first (same port, vessel type, size band and category), then the region, then the port alone.' },
     { t: 'Open a table', where: ['Discover', 'Operations', 'expense_reconciliation'], text: 'Description, column descriptions and certification, in business words. <b>Ask Genie</b> starts a chat about this table.', docs: [['Find assets', 'genie-one/find-assets']] },
     { t: 'See what you cannot read', where: ['Discover', 'Engineering', 'Reference Data', 'vessel'], text: 'Unity Catalog decides what each person sees, in Discover and in every Genie answer.', check: 'Sales, Port Analysis and Customer Success: the description and columns, no rows, and a <b>Request access</b> button that sends the request to the data owner. Engineering: you can read it.' }
    ]},
@@ -417,7 +417,7 @@ function stepH(ch, s, i) {
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
       ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.p ? promptH(s.p) : ''}
-      ${s.links ? `<div class="links">${s.links.map(([t, tab]) => `<a class="btn tab" href="${wsTab(tab)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
+      ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
       ${s.note ? `<div class="note">${s.note}</div>` : ''}
       ${s.check ? `<details class="check"><summary>What you should see</summary><div class="a">${s.check}</div></details>` : ''}
       ${docs}
