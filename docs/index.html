@@ -462,19 +462,13 @@ const CH = [
     { t: 'Create your own skill by asking', p: 'Create a skill that writes a short follow-up email to a customer after their review: the three numbers that matter most and the next steps.', text: 'Your skills are private until you share them.', check: 'A new skill under <b>Customizations</b> &gt; <b>Skills</b>. Try it on Atlas Ocean Transport.' }
    ]},
  { id: 'ch6', c: 'orange', icon: 'i-page', k: 'Chapter 6', t: 'Draft Documents and Collaborate', d: 'Docs, slides, Pages',
-   why: 'From an answer to something your manager or your customer can read, and business knowledge the whole team shares.',
+   why: 'From an answer to something your manager or your customer can read, shared with the colleagues who work on it with you.',
    steps: [
     { t: 'Draft a document', p: 'Draft a document from the customer review that I can share in a meeting with the customer.', text: 'Run it in the same chat as the customer review.', check: 'A document in a pane next to the chat: edit it, comment on it, see version history. Numbers keep their citations.', docs: [['Documents', 'genie-one/documents']] },
     { t: 'Build a slide deck', pill: 'beta', pillT: 'Beta', p: 'Make a 3-slide deck from the customer review that I can present in the meeting with the customer.', text: 'Open it with <b>Present</b>. While presenting, <b>Ask Genie</b> about any chart or number.', check: 'A deck under <b>Library</b>. Its data is a snapshot from when it was built.', docs: [['Slides', 'genie-one/slides'], ['Artifacts', 'genie-one/artifacts']] },
     { t: 'Share the conversation, the document and the slides', where: ['Share'], text: 'All three can be shared with colleagues, and they can collaborate on them. Each has its own <b>Share</b>: the chat (<b>Share chat</b>, then <b>Copy link</b>; they see later messages too), the document (comments and version history) and the deck (<b>Can read</b> or <b>Can edit</b>). Sharing the chat does not share the document or the deck.', docs: [['Share a chat', 'genie-one/chat'], ['Documents', 'genie-one/documents'], ['Artifacts', 'genie-one/artifacts']] },
     { t: 'Turn a good chat into an agent', where: ['Under an answer', '...', 'Create Agent'], text: 'When a conversation is worth keeping, it becomes a Genie Agent with its context. Or ask:', p: 'Save this conversation as an agent for customer reviews.', check: 'A new Genie Agent. Open it in the workspace to refine its instructions and data.', docs: [['Create an agent from chat', 'genie-one/create-agent-from-chat']] },
-    { t: 'Exercise: add a missing Page', ex: true, where: ['Discover', 'Pages', 'Create page'], text: '<b>Cash to master</b> has no Page yet. Copy each field below into the form, then <b>Save as draft</b>. A curator reviews and publishes it.', fields: [
-        ['Title', 'Cash to master (CTM)'],
-        ['Domain', 'DA Audit'],
-        ['Synonyms', 'CTM, cash to master, master cash, cash advance to master'],
-        ['Description', 'Cash the port agent hands to the master (captain) on board during the port call, billed in the final DA.'],
-        ['Page body', '## Definition\n**Cash to master (CTM)** is cash that the port agent delivers to the master on board during the port call, for example for crew wages or small purchases. The agent pays it out and bills it in the final DA (FDA) as a separate line.\n\n## How we check it\nA CTM line must match the amount the master signed for. It is often quoted at 0 in the PDA and billed later, so compare it with the signed receipt in the final DA pack, not only with the quote.\n\n## Where to find it\nExpense category Cash to master in portcall_gold.expense_reconciliation.']],
-      check: 'Your draft under <b>Show drafts</b>. Then ask in a new chat: <i>What is CTM?</i> Drafts are only used by Genie for you; once published, for everyone. On an existing Page, <b>Suggest edits</b> proposes a change instead.', docs: [['Pages', 'uc-semantics/pages']] }
+
    ]},
  { id: 'ch7', c: 'lava', icon: 'i-clock', k: 'Chapter 7', t: 'Schedule and automate', d: 'Scheduled tasks',
    why: 'Now it runs without you.',
@@ -551,7 +545,7 @@ const CAPS = [
   { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch8']] },
   { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['Pick an agent', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch4']] },
   { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch9'], ['Past conversations', 'ch9'], ['Team skills', 'ch5'], ['Your own skills', 'ch5']] },
-  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Agent from a chat', 'ch6'], ['Draft a Page', 'ch6'], ['Scheduled tasks', 'ch7']] },
+  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Agent from a chat', 'ch6'], ['Scheduled tasks', 'ch7']] },
   { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch10'], ['Desktop', 'ch10'], ['Chrome new tab', 'ch10', 'beta'], ['Slack', 'ch10'], ['Microsoft Teams', 'ch10']] }
 ];
 
