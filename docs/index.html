@@ -445,16 +445,15 @@ const CH = [
     { t: 'Zoom in on Rotterdam', p: 'Only for Rotterdam, per month, as a chart', text: 'Use the expand icon on the chart to open it in the side panel.', check: 'A monthly chart of the over-invoiced amount in Rotterdam (EUR 88k in total). The highest month is January 2025 (~EUR 19k).' },
     { t: 'Ask what to do about it', p: 'For Rotterdam, what should we do next? Give me three concrete actions, each with the port agent involved and the amount at stake.', text: 'From the numbers to a decision. Check that every action comes with a number and a source.', check: 'Recommendations from the data, for example: dispute the <b>49 lines</b> marked dispute (~EUR 58k), most of them from Pierhead Agency Rotterdam (27 lines) and Compass Ship Agency Rotterdam (22 lines); look first at Port dues (~EUR 43k) and Towage (~EUR 21k); negotiate the <b>55 quote lines</b> above the benchmark before the next calls (~EUR 44k potential saving); check the payment on hold. The wording varies from run to run.' }
    ]},
- { id: 'ch4', c: 'lava', icon: 'i-agent', k: 'Chapter 4', t: 'Specialists', d: 'Agents and dashboards',
-   why: 'A Genie Agent knows one area really well. Dashboards and chat are the same thing: click what you see, ask why.',
+ { id: 'ch4', c: 'lava', icon: 'i-agent', k: 'Chapter 4', t: 'Specialists', d: 'One agent, in depth',
+   why: 'Genie One is the generalist: it answers across everything you can see. A <span class="term">Genie Agent</span> is a specialist that the data team built for one area, with its own data, rules and examples. Genie One hands questions to the right agent by itself; you pick one when you want to go deep. Here we try one together; in the department tracks you try your own team\'s.',
    steps: [
-    { t: 'Pick an agent: DA audit', where: ['Search bar', 'DA audit'], p: 'Which payments are on hold and why?', text: 'Select the <span class="term">Genie Agent</span> in the search bar, or ask on the home page and let Genie One pick it.', check: '3 final DAs on hold: Piraeus and Rotterdam (bank account differs from the master data), Antwerp (account, SWIFT and date read with low confidence, so a person checks before paying).', docs: [['Genie Agents', 'genie-agents/']] },
-    { t: 'Go to line level, with the evidence', p: 'Show me the pilotage line of port call 20217', check: 'Quoted 2,500, final 2,730: +9.2%, verdict <span class="term">OVER_QUOTE</span>, action review, from invoice page 4.' },
-    { t: 'Negotiate before the call', where: ['Search bar', 'Port costs and benchmarks'], p: 'Which quotes are more than 10% above the benchmark, and how much could we save?', check: '<b>503</b> flagged quote lines, about <b>EUR 558k</b> potential saving.' },
-    { t: 'Find the slow agents', where: ['Search bar', 'DA operations'], p: 'Which port agents take longest to send the FDA after sailing?', check: 'Anchor Maritime Agency Busan (~150 h), Lighthouse Agencies Houston (~145 h), Wharfside Agents Hamburg (~143 h).' },
-    { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'Click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'This dashboard uses the DA audit agent, so dashboard filters do not carry into the chat: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
+    { t: 'Open the DA audit agent', where: ['Search bar', 'DA audit'], text: 'The specialist for checking final DAs before payment: every line against its quote and its invoice page, and every payment against the bank details.', check: 'The agent with its description and sample questions. It only knows its own area.', docs: [['Genie Agents', 'genie-agents/']] },
+    { t: 'Go to line level, with the evidence', p: 'Show me the over-quote lines of port call 20217 in Rotterdam, with the invoice page of each line.', text: 'Back to Rotterdam from chapter 3, now line by line.', check: '6 lines from Pierhead Agency Rotterdam, each with its invoice page, for example Pilotage: quoted 2,500, billed 2,730 (+9.2%, verdict <span class="term">OVER_QUOTE</span>, invoice page 4).' },
+    { t: 'Ask what only the specialist knows', p: 'Which payments are on hold and why?', check: '3 final DAs on hold: Piraeus and Rotterdam (bank account differs from the master data), Antwerp (account, SWIFT and date read with low confidence, so a person checks before paying).' },
+    { t: 'Talk to a dashboard', where: ['Home', 'Disbursement accounts overview', 'Ask Genie'], text: 'A dashboard can have its own specialist too: this one uses DA audit. Click <b>Ask Genie</b>, then click a chart: its title appears in the chat. Then ask about it.', p: 'Why is the top port so far above the others?', note: 'Dashboard filters do not carry into the chat with an agent: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
    ]},
- { id: 'ch5', c: 'green', icon: 'i-skill', k: 'Chapter 5', t: 'Skills', d: 'Team recipes',
+{ id: 'ch5', c: 'green', icon: 'i-skill', k: 'Chapter 5', t: 'Skills', d: 'Team recipes',
    why: 'A skill is what you always do, written once: every review comes out the same, for everyone.',
    steps: [
     { t: 'Run a team skill', p: '/customer-review Atlas Ocean Transport', text: 'A <span class="term">skill</span> is a recipe the team wrote once, so every customer review looks the same.', check: 'A one-page review: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught (57 lines to dispute), ~EUR 186k savings found against benchmarks, FDA turnaround slightly better than the platform average, and next steps.', docs: [['Skills', 'genie-one/skills']] },
@@ -518,7 +517,6 @@ const TEAMS = [
     ['One customer', 'Customer value', 'Give me a value summary for Atlas Ocean Transport', '71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught, ~EUR 186k savings found, 57 lines to dispute.']]},
   { id: 'cs', t: 'Customer Success', c: 'blue', icon: 'i-users', titles: ['Customer success'], agents: ['Customer value', 'DA operations'], domain: 'Customer Success', qs: [
     ['Waiting customers', 'DA operations', 'Which customers wait longest for the FDA after sailing?', 'Meridian Tankers (~137 h), Baltic Star Lines (~132 h), Northsea Shipping (~127 h).'],
-    ['Payments on hold', 'DA audit', 'Which payments are on hold and why?', '3: Piraeus (account), Antwerp (account, SWIFT and date), Rotterdam (account).'],
     ['Disputes for one customer', 'Customer value', 'How many lines should be disputed for Atlas Ocean Transport?', '57.'],
     ['Our biggest customer', 'DA operations', 'For Atlas Ocean Transport, how fast do we send the FDA after sailing, compared with the average?', '121 hours for Atlas Ocean Transport against 123 hours on average: slightly better.']]},
   { id: 'pt', t: 'Product and Technology', c: 'navy', icon: 'i-terminal', titles: ['Product and technology'], agents: ['Document AI quality'], domain: 'Product and Technology', qs: [
@@ -543,7 +541,7 @@ const TEAMS = [
 const CAPS = [
   { c: 'blue', icon: 'i-one', t: 'Land and find', items: [['Branded home page', 'ch1'], ['For you and favorites', 'ch1'], ['Search', 'ch1'], ['Discover', 'ch2'], ['Domains', 'ch2', 'pp'], ['Pages', 'ch2', 'beta'], ['Certified assets', 'ch2'], ['Request access', 'ch2']] },
   { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch8']] },
-  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['Pick an agent', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch4']] },
+  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch4']] },
   { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch9'], ['Past conversations', 'ch9'], ['Team skills', 'ch5'], ['Your own skills', 'ch5']] },
   { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Agent from a chat', 'ch6'], ['Scheduled tasks', 'ch7']] },
   { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch10'], ['Desktop', 'ch10'], ['Chrome new tab', 'ch10', 'beta'], ['Slack', 'ch10'], ['Microsoft Teams', 'ch10']] }
@@ -631,7 +629,7 @@ function tracksH() {
   if (!TEAMS.length) return '';
   return `<section class="chapter c-green" id="tracks">
     <div class="sec-h"><span class="num">${ic('i-users', 'lg')}</span><div><div class="k">Your team</div><h2>Department tracks</h2></div></div>
-    <p class="sec-why">15 minutes with your own team's agent. Pick your team, ask, then check the answer.</p>
+    <p class="sec-why">Your turn, 15 minutes: pick your team, open its agent from the search bar, ask its questions, check the answer.</p>
     <div class="roster">${TEAMS.map((t, i) => `<button class="team c-${t.c}${i ? '' : ' on'}" data-team="${t.id}">
       <span class="ti">${ic(t.icon)}</span><b>${t.t}</b><small>${t.titles.join(' · ')}</small>
       <span class="ag">${t.agents.map(a => `<i>${a}</i>`).join('')}</span></button>`).join('')}</div>
