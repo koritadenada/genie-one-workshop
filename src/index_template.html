@@ -337,7 +337,7 @@ footer a:hover { color: var(--lava-ink); }
 <script>
 const D = 'https://docs.databricks.com/aws/en/';
 const WS = '{{WORKSPACE_URL}}';
-const wsTab = (path, q) => WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
+const wsTab = (path, q) => path.startsWith('/') ? WS.replace('/one?', `${path}?${q ? q + '&' : ''}`) : WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
 
 // Glossary: shown as a short popup on click
 const TERMS = {
@@ -375,7 +375,7 @@ const CH = [
     { t: 'Browse by business area', pill: 'pp', pillT: 'Domains: Public Preview', where: ['Discover', 'Browse by domain'], text: 'The data is organized like the company: each team finds its own <span class="term">domain</span>.', check: 'Disbursement Accounts, Port Analysis, Finance and Payments, Sales, Customer Success, Product and Technology and People and Culture, plus <b>General</b> for the terms everyone shares.', docs: [['Discover', 'discover/discover-page']] },
     { t: 'Open your own domain', where: ['Discover', 'Disbursement Accounts'], text: 'Or the domain of your team. Disbursement Accounts is the biggest, so it has subdomains. The <span class="term">certified</span> check mark shows the data you can trust.', check: 'Subdomains <b>DA Audit</b> and <b>DA Workflow</b>, the team\'s agents, the dashboard and certified data.' },
     { t: 'Read a business definition', pill: 'beta', pillT: 'Pages: Beta', links: [['Open the Page FDA', 'discover/pages/2a0b356f-f822-4074-9781-71bea688d0ca', 'isDbOne=true']], where: ['Discover', 'General', 'Pages', 'Final disbursement account (FDA)'], text: 'A <span class="term">Page</span> is written once by the business. Genie One uses published Pages and cites them in its answers.', check: 'The definition, its synonyms and the related data.', docs: [['Pages', 'uc-semantics/pages']] },
-    { t: 'See what you cannot read', where: ['Discover', 'Product and Technology', 'Reference Data', 'vessel'], text: 'Each person sees only the data they are allowed to see, in Discover and in every Genie answer.', check: 'Most teams: the description, no rows, and a <b>Request access</b> button that sends the request to the data owner. Product and Technology: you can read it.' }
+    { t: 'See what you cannot read', links: [['Open the table vessel', '/explore/data/harborlab/portcall_silver/vessel']], where: ['Discover', 'Product and Technology', 'Reference Data', 'vessel'], text: 'Each person sees only the data they are allowed to see, in Discover and in every Genie answer.', check: 'Most teams: the description, no rows, and a <b>Request access</b> button that sends the request to the data owner. Product and Technology: you can read it.' }
    ]},
  { id: 'ch3', c: 'orange', icon: 'i-chat', k: 'Chapter 3', t: 'Ask', d: 'Chat with your data',
    why: 'Plain language in, a number you can trust out, then a recommendation. No agent chosen, no table named: Genie One finds the certified data itself.',
