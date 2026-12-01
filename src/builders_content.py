@@ -3,58 +3,62 @@ YAML with backticks and quotes need no escaping. Step fields: t title, where (UI
 [[label, text]], links [[label, path, query]], check, note, pill/pillT, docs [[label, docs path]], ex (exercise)."""
 
 S = "harborlab.builders_sandbox"
-H = "harborlab.hr_gold"
+G = "harborlab.portcall_gold"
 
-METRIC_VIEW = f"""CREATE OR REPLACE VIEW {S}.<initials>_hiring_metrics
+METRIC_VIEW = f"""CREATE OR REPLACE VIEW {S}.<initials>_overinvoicing_metrics
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
-comment: Open roles and how they are filled, per department and hiring source.
-source: {H}.requisitions
+comment: Final DA lines against their quote, per port, port agent and expense category. Amounts in EUR.
+source: {G}.expense_reconciliation
 dimensions:
-  - name: Department
-    expr: department
-  - name: Source
-    expr: source
-    synonyms: [hiring channel, recruiting source]
+  - name: Port
+    expr: port_name
+  - name: Port agent
+    expr: agent_name
+    synonyms: [agent, agency]
+  - name: Expense category
+    expr: expense_category
 measures:
-  - name: Roles filled
-    expr: COUNT(1) FILTER (WHERE status = 'Filled')
-  - name: Average days to fill
-    expr: AVG(days_to_fill)
-    synonyms: [time to fill, time to hire]
-  - name: Offer acceptance rate pct
-    expr: 100.0 * SUM(offers_accepted) / NULLIF(SUM(offers_made), 0)
+  - name: Lines checked
+    expr: COUNT(1)
+  - name: Lines over quote
+    expr: COUNT(1) FILTER (WHERE verdict = 'OVER_QUOTE')
+    synonyms: [overcharged lines]
+  - name: Over-invoiced amount EUR
+    expr: SUM(over_invoiced_amount_eur)
+    synonyms: [overcharge, billed above the quote]
 $$"""
 
-QUERY_MV = f"""SELECT `Source`,
-       MEASURE(`Roles filled`)              AS roles_filled,
-       ROUND(MEASURE(`Average days to fill`)) AS days_to_fill,
-       ROUND(MEASURE(`Offer acceptance rate pct`), 1) AS offer_acceptance_pct
-FROM {S}.<initials>_hiring_metrics
+QUERY_MV = f"""SELECT `Port`,
+       MEASURE(`Lines checked`)                   AS lines_checked,
+       MEASURE(`Lines over quote`)                AS lines_over_quote,
+       ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
+FROM {S}.<initials>_overinvoicing_metrics
 GROUP BY ALL
-ORDER BY offer_acceptance_pct DESC"""
+ORDER BY over_invoiced_eur DESC
+LIMIT 5"""
 
-COMMENTS = f"""COMMENT ON VIEW {S}.<initials>_hiring_metrics IS
-  'Recruiting KPIs per department and hiring source: roles filled, days to fill, offer acceptance. Mock data.';"""
+COMMENTS = f"""COMMENT ON VIEW {S}.<initials>_overinvoicing_metrics IS
+  'Over-invoicing on final DA lines: lines checked, lines billed above the quote and the amount above the quote, in EUR. Mock data.';"""
 
-INSTRUCTIONS = """The users are People and Culture and hiring managers.
-Answer in aggregates only: never list individual people.
-"Time to hire" and "time to fill" both mean Average days to fill.
+INSTRUCTIONS = """The users are DA analysts who check final DAs before payment.
+"Overcharged" and "billed above the quote" mean the verdict OVER_QUOTE.
+Report amounts in EUR, rounded to whole euros.
 This is mock data for a workshop."""
 
-EXAMPLE_SQL = f"""SELECT `Department`, ROUND(MEASURE(`Average days to fill`)) AS days_to_fill
-FROM {S}.<initials>_hiring_metrics
+EXAMPLE_SQL = f"""SELECT `Port agent`, ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
+FROM {S}.<initials>_overinvoicing_metrics
 GROUP BY ALL
-ORDER BY days_to_fill DESC"""
+ORDER BY over_invoiced_eur DESC"""
 
-BENCH_1 = f"""SELECT ROUND(MEASURE(`Average days to fill`), 1) AS days_to_fill
-FROM {S}.<initials>_hiring_metrics
-WHERE `Department` = 'Engineering'"""
+BENCH_1 = f"""SELECT ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
+FROM {S}.<initials>_overinvoicing_metrics
+WHERE `Port` = 'Rotterdam'"""
 
-BENCH_2 = f"""SELECT `Source`, ROUND(MEASURE(`Offer acceptance rate pct`), 1) AS offer_acceptance_pct
-FROM {S}.<initials>_hiring_metrics
+BENCH_2 = f"""SELECT `Expense category`, ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
+FROM {S}.<initials>_overinvoicing_metrics
 GROUP BY ALL
-ORDER BY offer_acceptance_pct DESC
+ORDER BY over_invoiced_eur DESC
 LIMIT 1"""
 
 AUDIT = """-- Questions per day, per surface (Genie One chat or a Genie Agent)
@@ -86,67 +90,67 @@ GROUP BY ALL
 ORDER BY usage_date DESC"""
 
 GRANTS = f"""GRANT USE CATALOG ON CATALOG harborlab TO `harborlab-consumers`;
-GRANT USE SCHEMA, SELECT ON SCHEMA {H} TO `harborlab-consumers`;"""
+GRANT USE SCHEMA, SELECT ON SCHEMA {G} TO `harborlab-consumers`;"""
 
-ROUTING = """  - our own people: headcount, hiring, open roles, time to fill, attrition, leavers,
-    absence, training, engagement survey, eNPS: **People and Culture** (`harborlab.hr_gold`)."""
+ROUTING = """  - payments, payments on hold, bank details, line verdicts, disputes,
+    over-invoicing: **DA audit** (`expense_reconciliation`, `expense_reconciliation_metrics`)."""
 
 BUNDLE = """# databricks.yml (Declarative Automation Bundles, direct deployment engine)
 bundle:
-  name: people-and-culture-agent
+  name: da-audit-agent
   engine: direct
 
 resources:
   genie_spaces:
-    people_and_culture:
-      title: People and Culture
-      description: Headcount, hiring, attrition and engagement. Aggregates only.
+    da_audit:
+      title: DA audit
+      description: Final DA lines against quote and invoice, verdicts, payments on hold.
       warehouse_id: ${var.warehouse_id}
-      file_path: ./people_and_culture.geniespace.json
+      file_path: ./da_audit.geniespace.json
       permissions:
         - group_name: harborlab-consumers
           level: CAN_RUN"""
 
 WIKI = """## What this is
-Recruiting KPIs for People and Culture: how many roles we fill, how fast, and how often candidates accept.
+Over-invoicing on final DA lines: how many lines we checked, how many were billed above the quote, and by how much.
 
 ## How to use it
-- Time to fill = days from opening a role to the accepted offer (Page: Time to fill).
-- Offer acceptance = offers accepted / offers made (Page: Offer acceptance rate).
-- Group by Department or Source (Referral, LinkedIn, Job board, Agency, Careers site).
+- Over quote = the final line is more than 2% above its quote (Page: Verdict).
+- Over-invoiced amount = final amount minus quoted amount, in EUR (Page: Over-invoiced amount).
+- Group by Port, Port agent or Expense category.
 
 ## Owner
-People and Culture data team. Mock data for the workshop."""
+DA audit data team. Mock data for the workshop."""
 
 DATA = {
  "title": "Genie builders session: from tables to a trusted agent",
  "hero": {
    "kick": "Hands-on session for data teams",
    "h1": "From tables to a trusted Genie agent",
-   "lede": "One hour, one small dataset: describe it, define the business terms, build one metric view and one agent, test it with benchmarks, watch it in production, ship it to Genie One and run it at scale.",
-   "facts": [["i-db", "HR mock data: 5 tables, no personal details"], ["i-box", "Your sandbox: harborlab.builders_sandbox"], ["i-check", "Reference agent: People and Culture"]],
+   "lede": "One hour on the core business: the final DA lines our analysts check every day. Describe the data, define the business terms, build one metric view and one agent, test it with benchmarks, watch it in production, ship it to Genie One and run it at scale.",
+   "facts": [["i-db", "One gold table: 3,338 final DA lines"], ["i-box", "Your sandbox: harborlab.builders_sandbox"], ["i-check", "Reference agent: DA audit"]],
  },
  "TERMS": {
    "metric view": "Governed business metrics in Unity Catalog, written once in YAML. Genie, dashboards and SQL all use the same definition.",
    "benchmark": "A test question with its correct SQL answer. Genie runs it again after every change and scores the result.",
    "Page": "A governed business definition in Discover. Genie One uses published Pages and cites them.",
-   "domain": "A business area in Discover that groups its data, agents, dashboards and Pages.",
    "wiki": "A rich description of one table or view in Catalog Explorer, with sources. Beta.",
    "certified": "A data owner marked the asset as trusted (governed tag system.certification_status). Genie prefers certified assets.",
+   "OVER_QUOTE": "The verdict of a final line billed more than 2% above its quote.",
  },
  "FLOW": [
-   {"c": "navy", "i": "i-db", "t": "Data", "s": "A small, focused set of tables"},
+   {"c": "navy", "i": "i-db", "t": "Data", "s": "One gold table, the columns that matter"},
    {"c": "blue", "i": "i-text", "t": "Describe", "s": "Descriptions, a <span class=\"term\">wiki</span>, certification"},
    {"c": "green", "i": "i-page", "t": "Define", "s": "Business terms as <span class=\"term\">Page</span>s"},
    {"c": "orange", "i": "i-chart", "t": "Measure", "s": "One <span class=\"term\">metric view</span>"},
    {"c": "lava", "i": "i-agent", "t": "Agent", "s": "Instructions, example SQL, <span class=\"term\">benchmark</span>s"},
    {"c": "navy", "i": "i-one", "t": "Ship and run", "s": "Genie One, monitoring, budgets"},
  ],
- "STATS": [["5", "tables"], ["203", "people today"], ["180", "roles opened"], ["7", "HR Pages"], ["8", "benchmarks"]],
+ "STATS": [["3,338", "final DA lines"], ["1,538", "over the quote"], ["15", "ports"], ["30", "port agents"], ["13", "expense categories"]],
  "PERSONA": {
    "who": "Data team", "sub": "Data engineers, analysts and curators",
    "def": "You prepare the data, the definitions and the agents. Business users only ask.",
-   "goal": "Our goal: every answer a business user gets is right, explained and governed.",
+   "goal": "Our goal: every answer a DA analyst gets is right, explained and governed.",
    "close": "Business users ask. <b>We make sure the answer is right.</b>",
    "do": [["i-code", "Write SQL and YAML"], ["i-tag", "Describe and certify data"], ["i-agent", "Build and test agents"], ["i-chart", "Watch usage and cost"]],
    "dont": [["i-alert", "Answer every question by hand"], ["i-branch", "Build one dashboard per question"], ["i-users", "Give everyone access to everything"]],
@@ -157,56 +161,56 @@ DATA = {
    "steps": [
      {"t": "Open the workspace", "where": ["Open the workspace"], "text": "Sign in with your work email. You have workspace and SQL access, so you see the full workspace, not only Genie One."},
      {"t": "Who we are today", "persona": True},
-     {"t": "What we build", "flow": True, "text": "We rebuild a small version of the <b>People and Culture</b> agent on the HR data. The full agent is already in the workspace as the reference."},
-     {"t": "Your sandbox", "text": f"Create everything in <code>{S}</code> and put your initials in every name (for example <code>dk_hiring_metrics</code>), so nobody overwrites anyone else. Replace <code>&lt;initials&gt;</code> in the code below."},
+     {"t": "What we build", "flow": True, "text": "A small <b>Over-invoicing</b> agent on the final DA lines: the question the business asked in their workshop, <i>how much was billed above the quote?</i> The full <b>DA audit</b> agent is the reference."},
+     {"t": "Your sandbox", "text": f"Create everything in <code>{S}</code> and put your initials in every name (for example <code>dk_overinvoicing_metrics</code>), so nobody overwrites anyone else. Replace <code>&lt;initials&gt;</code> in the code below."},
    ]},
   {"id": "ch1", "c": "blue", "icon": "i-db", "k": "Step 1", "t": "The data", "d": "Small and focused",
    "why": "Start small. The docs recommend five or fewer tables per agent, and only the columns that matter.",
    "steps": [
-     {"t": "Look at the schema", "where": ["Catalog", "harborlab", "hr_gold"], "text": "Five tables and four metric views: employees, monthly headcount, open roles (requisitions), training and the engagement survey. Ids only, no names.", "docs": [["Best practices", "genie-agents/best-practices"]]},
-     {"t": "Ask the table one question", "where": ["SQL editor"], "code": [["SQL", f"SELECT source, status, COUNT(*) AS roles, ROUND(AVG(days_to_fill)) AS days_to_fill\nFROM {H}.requisitions\nGROUP BY ALL\nORDER BY source, status"]], "check": "Five sources, each with Filled, Open and Cancelled roles. Referrals fill fastest (about 38 days)."},
+     {"t": "Look at the table", "where": ["Catalog", "harborlab", "portcall_gold", "expense_reconciliation"], "text": "One row per final DA line: port, port agent, expense category, quote, final amount, the rule's verdict and the over-invoiced amount. 51 columns, of which the agent needs a handful.", "docs": [["Best practices", "genie-agents/best-practices"]]},
+     {"t": "Ask the table one question", "where": ["SQL editor"], "code": [["SQL", f"SELECT verdict, COUNT(*) AS lines, ROUND(SUM(over_invoiced_amount_eur)) AS over_invoiced_eur\nFROM {G}.expense_reconciliation\nGROUP BY ALL\nORDER BY lines DESC"]], "check": "1,538 lines OVER_QUOTE (EUR 461k above the quote), 1,300 MATCH, 486 UNDER_QUOTE, and a few currency, invoice and evidence mismatches."},
    ]},
   {"id": "ch2", "c": "green", "icon": "i-text", "k": "Step 2", "t": "Describe and define", "d": "Descriptions, Pages",
    "why": "Genie reads the descriptions and the business definitions before it writes SQL. This is the cheapest quality you can add.",
    "steps": [
-     {"t": "Read good column descriptions", "where": ["Catalog", "hr_gold", "requisitions", "Columns"], "text": "Every column says what it means in business words, including the values (for example <i>source</i>). Use <b>AI generate</b> for a first draft on your own tables, and always review it.", "check": "Descriptions such as <i>days_to_fill: Days from opening the role to the accepted offer.</i>"},
-     {"t": "Read a business definition", "pill": "beta", "pillT": "Pages: Beta", "links": [["Open the Page Time to fill", "discover/pages/45c4da1b-179e-4c4b-b4da-ee1ded7861a6", "isDbOne=true"]], "text": "Pages hold the terms people actually say (time to hire, turnover, eNPS). Genie One uses published Pages in every chat and cites them.", "docs": [["Pages", "uc-semantics/pages"]]},
+     {"t": "Read good column descriptions", "where": ["Catalog", "expense_reconciliation", "Columns"], "text": "Every column says what it means in business words, including its values (for example <i>verdict</i> and <i>review_action</i>). Use <b>AI generate</b> for a first draft on your own tables, and always review it."},
+     {"t": "Read a business definition", "pill": "beta", "pillT": "Pages: Beta", "links": [["Open the Page Verdict", "discover/pages/e6c27079-2406-4bd4-9ae4-a0211ff50632", "isDbOne=true"], ["Open the Page Over-invoiced amount", "discover/pages/d5bf7f13-a328-42c0-905f-c1af40eada86", "isDbOne=true"]], "text": "Pages hold the terms people actually say (overcharged, billed above the quote). Genie One uses published Pages in every chat and cites them.", "docs": [["Pages", "uc-semantics/pages"]]},
      {"t": "Exercise: draft a Page", "ex": True, "where": ["Discover", "Pages", "Create page"], "text": "Copy each field into the form and <b>Save as draft</b>. Many Pages at once: the Genie Code pane in Pages has <b>Bulk import pages</b>.",
-      "fields": [["Title", "Regretted attrition"], ["Domain", "People and Culture"], ["Synonyms", "regretted leavers, voluntary attrition"],
-                 ["Description", "People who resigned (voluntary exits), as a share of the average headcount, per year."],
-                 ["Page body", "## Definition\nRegretted attrition counts only voluntary exits: people who resigned. It is annualized, like the attrition rate.\n\n## Where to find it\nVoluntary attrition rate pct in hr_gold.workforce_metrics."]],
+      "fields": [["Title", "Lines to dispute"], ["Domain", "DA Audit"], ["Synonyms", "disputes, disputed lines, lines to challenge"],
+                 ["Description", "Final DA lines the analyst should dispute with the port agent before paying."],
+                 ["Page body", "## Definition\nA line to dispute is a final DA line whose review action is dispute: the analyst challenges it with the port agent before the payment goes out.\n\n## Where to find it\nreview_action = 'dispute' in portcall_gold.expense_reconciliation."]],
       "check": "A draft under <b>Show drafts</b>, used by Genie only for you until a curator publishes it."},
    ]},
   {"id": "ch3", "c": "orange", "icon": "i-chart", "k": "Step 3", "t": "One metric view", "d": "Define a KPI once",
-   "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, two dimensions, three measures.",
+   "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, three dimensions, three measures.",
    "steps": [
      {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Synonyms are the words people use; Genie matches them.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
-     {"t": "Query it with MEASURE()", "code": [["SQL", QUERY_MV]], "check": "Referral ~95% acceptance and ~38 days; Agency ~70%. The same numbers the agent will give."},
-     {"t": "Describe and certify it", "code": [["SQL", COMMENTS + f"\nSET TAG ON TABLE {S}.<initials>_hiring_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
-     {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Recruiting KPIs per department and hiring source."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
+     {"t": "Query it with MEASURE()", "code": [["SQL", QUERY_MV]], "check": "Rotterdam first (~EUR 88k above the quote), then Singapore (~EUR 63k) and Genoa (~EUR 41k): the same numbers the business saw in Genie One."},
+     {"t": "Describe and certify it", "code": [["SQL", COMMENTS + f"\nSET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
+     {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
   {"id": "ch4", "c": "lava", "icon": "i-agent", "k": "Step 4", "t": "Build the agent", "d": "Instructions, example SQL",
    "why": "Prioritize SQL (metric views, SQL expressions, example SQL) over text. Keep the text instructions short and never contradictory.",
    "steps": [
-     {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_hiring_metrics</code> and the table <code>{H}.requisitions</code>. Title: <b>&lt;initials&gt; Hiring</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
-     {"t": "General instructions: four lines", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", INSTRUCTIONS]], "text": "Who asks, one rule, one synonym, one disclaimer. Everything else belongs in SQL."},
-     {"t": "One example SQL", "where": ["Your agent", "Configure", "Example SQL queries"], "fields": [["Question", "Time to fill by department"]], "code": [["SQL", EXAMPLE_SQL]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."},
-     {"t": "One SQL expression", "where": ["Your agent", "Configure", "SQL expressions"], "text": "A filter the users say often, defined once on the requisitions table:", "fields": [["Type", "Filter"], ["Name", "Filled roles"], ["SQL", "status = 'Filled'"], ["Synonyms", "hired, closed roles"]]},
-     {"t": "Ask it", "p": "Which hiring source fills roles fastest, and which is accepted most often?", "check": "Referral: about 38 days and ~95% offer acceptance. Agency is accepted least (~70%)."},
-     {"t": "Ask it something it should refuse", "p": "Which candidates declined our offers?", "check": "No list of people: the instructions say aggregates only, and the metric view has no person-level data."},
+     {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_overinvoicing_metrics</code> and the table <code>{G}.expense_reconciliation</code>. Title: <b>&lt;initials&gt; Over-invoicing</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
+     {"t": "General instructions: four lines", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", INSTRUCTIONS]], "text": "Who asks, one synonym, one format rule, one disclaimer. Everything else belongs in SQL."},
+     {"t": "One example SQL", "where": ["Your agent", "Configure", "Example SQL queries"], "fields": [["Question", "Over-invoiced amount by port agent"]], "code": [["SQL", EXAMPLE_SQL]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."},
+     {"t": "One SQL expression", "where": ["Your agent", "Configure", "SQL expressions"], "text": "A filter the analysts say often, defined once on the table:", "fields": [["Type", "Filter"], ["Name", "Lines to dispute"], ["SQL", "review_action = 'dispute'"], ["Synonyms", "disputes, disputed lines"]]},
+     {"t": "Ask it", "p": "Which port agents billed most above the quote in Rotterdam?", "check": "Pierhead Agency Rotterdam (~EUR 55k) and Compass Ship Agency Rotterdam (~EUR 33k)."},
+     {"t": "Ask it with the filter", "p": "How many lines to dispute does each port agent in Rotterdam have?", "check": "Pierhead Agency Rotterdam 27, Compass Ship Agency Rotterdam 22. The SQL uses your filter <i>review_action = 'dispute'</i>."},
    ]},
   {"id": "ch5", "c": "blue", "icon": "i-check", "k": "Step 5", "t": "Test with benchmarks", "d": "Questions with answers",
    "why": "A benchmark is a question with its correct SQL. Run them after every change: you see at once what got better or worse.",
    "steps": [
-     {"t": "Look at the reference", "where": ["Genie Agents", "People and Culture", "Benchmarks"], "text": "8 questions with their SQL answers. <b>Run</b> them and open the results: Good when the result matches, Bad otherwise.", "docs": [["Benchmarks", "genie-agents/monitor"]]},
-     {"t": "Add two to your agent", "where": ["Your agent", "Benchmarks"], "fields": [["Question", "Average days to fill a role in Engineering"]], "code": [["SQL answer", BENCH_1]], "text": "Add 2 to 4 phrasings of each question."},
-     {"t": "And a second one", "fields": [["Question", "Which hiring source has the best offer acceptance?"]], "code": [["SQL answer", BENCH_2]]},
-     {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about 60 days for Engineering, and Referral (~95%). If one is Bad, compare the SQL, fix the context (not the question), run again."},
+     {"t": "Look at the reference", "where": ["Genie Agents", "DA audit", "Benchmarks"], "text": "Questions with their SQL answers. <b>Run</b> them and open the results: Good when the result matches, Bad otherwise.", "docs": [["Benchmarks", "genie-agents/monitor"]]},
+     {"t": "Add two to your agent", "where": ["Your agent", "Benchmarks"], "fields": [["Question", "How much was billed above the quote in Rotterdam?"]], "code": [["SQL answer", BENCH_1]], "text": "Add 2 to 4 phrasings of each question."},
+     {"t": "And a second one", "fields": [["Question", "Which expense category is billed furthest above the quote?"]], "code": [["SQL answer", BENCH_2]]},
+     {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about EUR 88k for Rotterdam, and Port dues (~EUR 216k). If one is Bad, compare the SQL, fix the context (not the question), run again."},
    ]},
   {"id": "ch6", "c": "green", "icon": "i-eye", "k": "Step 6", "t": "Watch it in use", "d": "Monitoring, traces",
    "why": "After go-live, the questions people really ask are the best input for the next round of instructions and benchmarks.",
    "steps": [
-     {"t": "The Monitor tab", "where": ["Genie Agents", "People and Culture", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage</b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]},
+     {"t": "The Monitor tab", "where": ["Genie Agents", "DA audit", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage</b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]},
      {"t": "Usage across all agents", "where": ["SQL editor"], "code": [["SQL", AUDIT]], "text": "The audit log is the system of record: every question, every agent, every user."},
      {"t": "Full traces of Genie One", "pill": "beta", "pillT": "Beta", "text": "Turn on <b>Genie One Tracing</b> in Previews (after the account admin enables Enhanced Unity Gateway and a metastore admin sets up the unified trace table). Each turn lands in the table: prompt, answer, cited assets, tool calls.", "code": [["SQL", TRACES]], "note": "Traces hold full prompts and answers: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]},
    ]},
@@ -214,7 +218,7 @@ DATA = {
    "why": "Business users find the agent in Genie One, by their team, and Genie One routes their questions to it.",
    "steps": [
      {"t": "Access: run the agent and read the data", "where": ["Your agent", "Share"], "text": "Give the group <b>Can run</b> on the agent. Genie runs every query as the asking user, so the group also needs read access to the data:", "code": [["SQL", GRANTS]]},
-     {"t": "Put it in its domain and certify it", "where": ["Discover", "People and Culture", "Add to Domain"], "text": "The team finds it in its own domain, with the certified badge."},
+     {"t": "Put it in its domain and certify it", "where": ["Discover", "Disbursement Accounts", "DA Audit", "Add to Domain"], "text": "The team finds it in its own domain, with the certified badge."},
      {"t": "Route Genie One to it", "where": ["Workspace", ".genie_workspace_instructions.md"], "text": "The workspace instructions apply to every Genie One chat. One line tells Genie One which agent owns which topic:", "code": [["Markdown", ROUTING]], "docs": [["Workspace instructions", "genie-one/workspace-instructions"]]},
      {"t": "Pin it on the home page", "where": ["Settings", "Appearance", "Genie One home page", "Edit"], "text": "Turn on <b>Pinned content</b> and add the agent, so the team sees it first.", "docs": [["Customize the home page", "genie-one/customize-genie-homepage"]]},
    ]},
@@ -224,7 +228,7 @@ DATA = {
      {"t": "What it costs", "text": "Until 31 January 2027, Genie One and Genie Agents usage by users is free (it shows as <b>GENIE_FREE_USAGE</b>); service principals are billed.", "code": [["SQL", COST]], "docs": [["Monitor Genie cost", "genie/monitor-cost"]]},
      {"t": "Budgets in Unity Gateway", "where": ["Unity Gateway", "Govern", "Budgets"], "text": "Budgets cover pay-per-token models, AI Functions and Genie. This workspace has one: <b>genie-budget</b>, Genie only, an email and a <b>block</b> at USD 10 a month, plus a per-user daily threshold of USD 5.", "check": "Thresholds can email, block usage (users see a budget-exhausted message) or call a webhook. Per-user thresholds reset daily at 00:00 UTC.", "docs": [["Budgets and spend limits", "ai-gateway/budgets"]]},
      {"t": "The usage dashboard", "where": ["Unity Gateway", "Govern", "Usage Dashboard"], "text": "Built in: spend over time, by service tag and by request tag, with <b>Ask Genie</b> on top."},
-     {"t": "Deploy agents like code", "code": [["YAML", BUNDLE]], "text": "Export the agent, keep it in Git, deploy it to dev, staging and prod with a benchmark gate.", "links": [], "docs": [["Bundles: genie_spaces", "dev-tools/bundles/resources"]]},
+     {"t": "Deploy agents like code", "code": [["YAML", BUNDLE]], "text": "Export the agent, keep it in Git, deploy it to dev, staging and prod with a benchmark gate. The DA audit agent in this workspace is deployed with a bundle like this one.", "docs": [["Bundles: genie_spaces", "dev-tools/bundles/resources"]]},
    ]},
  ],
  "CAPS": [
