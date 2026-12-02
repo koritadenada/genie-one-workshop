@@ -334,7 +334,7 @@ footer a:hover { color: var(--lava-ink); }
 <script>
 const D = 'https://docs.databricks.com/aws/en/';
 const WS = '{{WORKSPACE_URL}}';
-const wsTab = (path, q) => WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
+const wsTab = (path, q) => path.startsWith('/') ? WS.replace('/one?', `${path}?${q ? q + '&' : ''}`) : WS.replace('/one?', `/one/${path}?${q ? q + '&' : ''}`);
 
 const DATA = {{DATA_JSON}};
 const { TERMS, CH, FLOW, STATS, PERSONA, CAPS, MORE } = DATA;

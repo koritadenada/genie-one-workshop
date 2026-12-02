@@ -167,13 +167,18 @@ DATA = {
   {"id": "ch1", "c": "blue", "icon": "i-db", "k": "Step 1", "t": "The data", "d": "Small and focused",
    "why": "Start small. The docs recommend five or fewer tables per agent, and only the columns that matter.",
    "steps": [
-     {"t": "Look at the table", "where": ["Catalog", "harborlab", "portcall_gold", "expense_reconciliation"], "text": "One row per final DA line: port, port agent, expense category, quote, final amount, the rule's verdict and the over-invoiced amount. 51 columns, of which the agent needs a handful.", "docs": [["Best practices", "genie-agents/best-practices"]]},
-     {"t": "Ask the table one question", "where": ["SQL editor"], "code": [["SQL", f"SELECT verdict, COUNT(*) AS lines, ROUND(SUM(over_invoiced_amount_eur)) AS over_invoiced_eur\nFROM {G}.expense_reconciliation\nGROUP BY ALL\nORDER BY lines DESC"]], "check": "1,538 lines OVER_QUOTE (EUR 461k above the quote), 1,300 MATCH, 486 UNDER_QUOTE, and a few currency, invoice and evidence mismatches."},
+     {"t": "Look at the table", "links": [["Open the table expense_reconciliation", "/explore/data/harborlab/portcall_gold/expense_reconciliation"]], "where": ["Catalog", "harborlab", "portcall_gold", "expense_reconciliation"], "text": "One row per final DA line: port, port agent, expense category, quote, final amount, the rule's verdict and the over-invoiced amount. 51 columns, of which the agent needs a handful.", "docs": [["Best practices", "genie-agents/best-practices"]]},
+     {"t": "Ask the table one question", "links": [["Open the SQL editor", "/sql/editor"]], "where": ["SQL editor"], "text": "Open the SQL editor, paste the query and run it. It groups the final DA lines by <i>verdict</i>, the result of the rule that compares each final amount with its quote, and for each verdict counts the lines and adds up how much was billed above the quote.", "code": [["SQL", f"SELECT verdict, COUNT(*) AS lines, ROUND(SUM(over_invoiced_amount_eur)) AS over_invoiced_eur\nFROM {G}.expense_reconciliation\nGROUP BY ALL\nORDER BY lines DESC"]], "check": "One row per verdict, the most common first: how often each outcome happens, and where the money is. Only <b>OVER_QUOTE</b> lines carry an over-invoiced amount; all the other verdicts show 0. This is the number the business asks about."},
    ]},
-  {"id": "ch2", "c": "green", "icon": "i-text", "k": "Step 2", "t": "Describe and define", "d": "Descriptions, Pages",
-   "why": "Genie reads the descriptions and the business definitions before it writes SQL. This is the cheapest quality you can add.",
+  {"id": "ch2", "c": "green", "icon": "i-text", "k": "Step 2", "t": "Describe and define tables", "d": "Descriptions, wikis",
+   "why": "Genie reads the column descriptions and the table wiki before it writes SQL. This is the cheapest quality you can add.",
    "steps": [
-     {"t": "Read good column descriptions", "where": ["Catalog", "expense_reconciliation", "Columns"], "text": "Every column says what it means in business words, including its values (for example <i>verdict</i> and <i>review_action</i>). Use <b>AI generate</b> for a first draft on your own tables, and always review it."},
+     {"t": "Read good column descriptions", "links": [["Open the table expense_reconciliation", "/explore/data/harborlab/portcall_gold/expense_reconciliation"]], "where": ["Catalog", "expense_reconciliation", "Columns"], "text": "Every column says what it means in business words, including its values (for example <i>verdict</i> and <i>review_action</i>). Use <b>AI generate</b> for a first draft on your own tables, and always review it."},
+     {"t": "Exercise: generate a wiki for a table", "ex": True, "pill": "beta", "pillT": "Wikis: Beta", "links": [["document_quality", "/explore/data/harborlab/portcall_gold/document_quality"], ["port_bill_analysis", "/explore/data/harborlab/portcall_gold/port_bill_analysis"], ["rfq_comparison", "/explore/data/harborlab/portcall_gold/rfq_comparison"], ["expense_benchmarks", "/explore/data/harborlab/portcall_gold/expense_benchmarks"]], "where": ["Your table", "Overview", "Create wiki"], "text": "These gold tables have no <span class=\"term\">wiki</span> yet: pick one. On the <b>Overview</b> tab click <b>Create wiki</b>, then ask the Genie Code pane in the wiki editor to draft it from the table, its columns and their descriptions. Review the draft and <b>Save as draft</b>.", "check": "A draft wiki on the table: a one-line description, a page body (what one row is, the key columns, caveats) and its sources. <b>Publish</b> makes it visible to everyone who can see the table.", "note": "Creating a wiki needs MANAGE on the table.", "docs": [["Table wikis", "uc-semantics/wikis"]]},
+   ]},
+  {"id": "ch3", "c": "orange", "icon": "i-page", "k": "Step 3", "t": "Business Definitions, Pages", "d": "Terms people say",
+   "why": "A wiki explains one table. A Page defines a business term that can span many assets, in the words people actually use. Genie One uses published Pages in every chat and cites them.",
+   "steps": [
      {"t": "Read a business definition", "pill": "beta", "pillT": "Pages: Beta", "links": [["Open the Page Verdict", "discover/pages/e6c27079-2406-4bd4-9ae4-a0211ff50632", "isDbOne=true"], ["Open the Page Over-invoiced amount", "discover/pages/d5bf7f13-a328-42c0-905f-c1af40eada86", "isDbOne=true"]], "text": "Pages hold the terms people actually say (overcharged, billed above the quote). Genie One uses published Pages in every chat and cites them.", "docs": [["Pages", "uc-semantics/pages"]]},
      {"t": "Exercise: add a missing Page", "ex": True, "where": ["Discover", "Pages", "Create page"], "text": "<b>Cash to master</b> is where the rule verdicts agree least with the analysts (~88%), and it has no Page yet. Copy each field into the form and <b>Save as draft</b>. Many Pages at once: the Genie Code pane in Pages has <b>Bulk import pages</b>.",
       "fields": [["Title", "Cash to master (CTM)"], ["Domain", "DA Audit"], ["Synonyms", "CTM, cash to master, master cash, cash advance to master"],
@@ -181,7 +186,7 @@ DATA = {
                  ["Page body", "## Definition\n**Cash to master (CTM)** is cash that the port agent delivers to the master on board during the port call, for example for crew wages or small purchases. The agent pays it out and bills it in the final DA (FDA) as a separate line.\n\n## How we check it\nA CTM line must match the amount the master signed for. It is often quoted at 0 in the PDA and billed later, so compare it with the signed receipt in the final DA pack, not only with the quote.\n\n## Where to find it\nExpense category Cash to master in portcall_gold.expense_reconciliation."]],
       "check": "A draft under <b>Show drafts</b>, used by Genie only for you until a curator publishes it. Then ask Genie One: <i>What is CTM?</i>"},
    ]},
-  {"id": "ch3", "c": "orange", "icon": "i-chart", "k": "Step 3", "t": "One metric view", "d": "Define a KPI once",
+  {"id": "ch4", "c": "lava", "icon": "i-chart", "k": "Step 4", "t": "One metric view", "d": "Define a KPI once",
    "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, three dimensions, three measures.",
    "steps": [
      {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Synonyms are the words people use; Genie matches them.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
@@ -189,7 +194,7 @@ DATA = {
      {"t": "Describe and certify it", "code": [["SQL", COMMENTS + f"\nSET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
      {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
-  {"id": "ch4", "c": "lava", "icon": "i-agent", "k": "Step 4", "t": "Build the agent", "d": "Instructions, example SQL",
+  {"id": "ch5", "c": "blue", "icon": "i-agent", "k": "Step 5", "t": "Build the agent", "d": "Instructions, example SQL",
    "why": "Prioritize SQL (metric views, SQL expressions, example SQL) over text. Keep the text instructions short and never contradictory.",
    "steps": [
      {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_overinvoicing_metrics</code> and the table <code>{G}.expense_reconciliation</code>. Title: <b>&lt;initials&gt; Over-invoicing</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
@@ -199,7 +204,7 @@ DATA = {
      {"t": "Ask it", "p": "Which port agents billed most above the quote in Rotterdam?", "check": "Pierhead Agency Rotterdam (~EUR 55k) and Compass Ship Agency Rotterdam (~EUR 33k)."},
      {"t": "Ask it with the filter", "p": "How many lines to dispute does each port agent in Rotterdam have?", "check": "Pierhead Agency Rotterdam 27, Compass Ship Agency Rotterdam 22. The SQL uses your filter <i>review_action = 'dispute'</i>."},
    ]},
-  {"id": "ch5", "c": "blue", "icon": "i-check", "k": "Step 5", "t": "Test with benchmarks", "d": "Questions with answers",
+  {"id": "ch6", "c": "green", "icon": "i-check", "k": "Step 6", "t": "Test with benchmarks", "d": "Questions with answers",
    "why": "A benchmark is a question with its correct SQL. Run them after every change: you see at once what got better or worse.",
    "steps": [
      {"t": "Look at the reference", "where": ["Genie Agents", "DA audit", "Benchmarks"], "text": "Questions with their SQL answers. <b>Run</b> them and open the results: Good when the result matches, Bad otherwise.", "docs": [["Benchmarks", "genie-agents/monitor"]]},
@@ -207,14 +212,14 @@ DATA = {
      {"t": "And a second one", "fields": [["Question", "Which expense category is billed furthest above the quote?"]], "code": [["SQL answer", BENCH_2]]},
      {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about EUR 88k for Rotterdam, and Port dues (~EUR 216k). If one is Bad, compare the SQL, fix the context (not the question), run again."},
    ]},
-  {"id": "ch6", "c": "green", "icon": "i-eye", "k": "Step 6", "t": "Watch it in use", "d": "Monitoring, traces",
+  {"id": "ch7", "c": "orange", "icon": "i-eye", "k": "Step 7", "t": "Watch it in use", "d": "Monitoring, traces",
    "why": "After go-live, the questions people really ask are the best input for the next round of instructions and benchmarks.",
    "steps": [
      {"t": "The Monitor tab", "where": ["Genie Agents", "DA audit", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage</b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]},
      {"t": "Usage across all agents", "where": ["SQL editor"], "code": [["SQL", AUDIT]], "text": "The audit log is the system of record: every question, every agent, every user."},
      {"t": "Full traces of Genie One", "pill": "beta", "pillT": "Beta", "text": "Turn on <b>Genie One Tracing</b> in Previews (after the account admin enables Enhanced Unity Gateway and a metastore admin sets up the unified trace table). Each turn lands in the table: prompt, answer, cited assets, tool calls.", "code": [["SQL", TRACES]], "note": "Traces hold full prompts and answers: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]},
    ]},
-  {"id": "ch7", "c": "orange", "icon": "i-one", "k": "Step 7", "t": "Ship it to Genie One", "d": "Access, domain, routing",
+  {"id": "ch8", "c": "lava", "icon": "i-one", "k": "Step 8", "t": "Ship it to Genie One", "d": "Access, domain, routing",
    "why": "Business users find the agent in Genie One, by their team, and Genie One routes their questions to it.",
    "steps": [
      {"t": "Access: run the agent and read the data", "where": ["Your agent", "Share"], "text": "Give the group <b>Can run</b> on the agent. Genie runs every query as the asking user, so the group also needs read access to the data:", "code": [["SQL", GRANTS]]},
@@ -222,7 +227,7 @@ DATA = {
      {"t": "Route Genie One to it", "where": ["Workspace", ".genie_workspace_instructions.md"], "text": "The workspace instructions apply to every Genie One chat. One line tells Genie One which agent owns which topic:", "code": [["Markdown", ROUTING]], "docs": [["Workspace instructions", "genie-one/workspace-instructions"]]},
      {"t": "Pin it on the home page", "where": ["Settings", "Appearance", "Genie One home page", "Edit"], "text": "Turn on <b>Pinned content</b> and add the agent, so the team sees it first.", "docs": [["Customize the home page", "genie-one/customize-genie-homepage"]]},
    ]},
-  {"id": "ch8", "c": "lava", "icon": "i-shield", "k": "Step 8", "t": "Run it at scale", "d": "Cost, budgets, CI/CD",
+  {"id": "ch9", "c": "blue", "icon": "i-shield", "k": "Step 9", "t": "Run it at scale", "d": "Cost, budgets, CI/CD",
    "why": "Hundreds of users: know the cost, cap it, and deploy agents like code.",
    "steps": [
      {"t": "What it costs", "text": "Until 31 January 2027, Genie One and Genie Agents usage by users is free (it shows as <b>GENIE_FREE_USAGE</b>); service principals are billed.", "code": [["SQL", COST]], "docs": [["Monitor Genie cost", "genie/monitor-cost"]]},
@@ -232,9 +237,9 @@ DATA = {
    ]},
  ],
  "CAPS": [
-   {"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Pages", "ch2", "beta"], ["Bulk import pages", "ch2"], ["Metric views", "ch3"], ["Table wikis", "ch3", "beta"], ["Certification", "ch3"]]},
-   {"c": "lava", "icon": "i-agent", "t": "Agent", "items": [["General instructions", "ch4"], ["Example SQL", "ch4"], ["SQL expressions", "ch4"], ["Benchmarks", "ch5"]]},
-   {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch6"], ["Audit log", "ch6"], ["Genie One tracing", "ch6", "beta"], ["Workspace instructions", "ch7"], ["Budgets", "ch8"], ["Usage dashboard", "ch8"], ["Bundles", "ch8"]]},
+   {"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Pages", "ch3", "beta"], ["Bulk import pages", "ch3"], ["Metric views", "ch4"], ["Table wikis", "ch2", "beta"], ["Certification", "ch4"]]},
+   {"c": "lava", "icon": "i-agent", "t": "Agent", "items": [["General instructions", "ch5"], ["Example SQL", "ch5"], ["SQL expressions", "ch5"], ["Benchmarks", "ch6"]]},
+   {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch7"], ["Audit log", "ch7"], ["Genie One tracing", "ch7", "beta"], ["Workspace instructions", "ch8"], ["Budgets", "ch9"], ["Usage dashboard", "ch9"], ["Bundles", "ch9"]]},
  ],
  "MORE": [
    ["Business users workshop", "The Genie One storyline for the business teams.", "./"],
