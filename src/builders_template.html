@@ -217,12 +217,14 @@ p.scap { font-size: 13px; color: var(--ink-3); margin: 6px 0 0; }
 .ini { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
 .code pre .ini { color: #ff8a75; background: rgba(255,54,33,.2); }
 .ini.set { color: var(--green); background: var(--green-soft); }
+.ini-static { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
 .code pre .ini.set { color: #6fe3b8; background: rgba(0,169,114,.22); }
-.inifield { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-top: 22px; width: fit-content; max-width: 100%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px 14px; }
-.inifield span { font-weight: 700; font-size: 14px; }
-.inifield input { width: 120px; font: 600 15px ui-monospace, "SF Mono", Menlo, monospace; border: 0; border-radius: 8px; padding: 7px 10px; color: var(--ink); outline: none; }
-.inifield input:focus { box-shadow: 0 0 0 3px rgba(255,210,122,.7); }
-.inifield small { font-size: 13px; color: #e3eef8; }
+.inifield { display: flex; align-items: center; gap: 12px; margin-top: 12px; width: fit-content; max-width: 100%; background: var(--lava-soft); border: 2px solid var(--lava); border-radius: 12px; padding: 10px 14px; }
+.inifield span { font-weight: 700; font-size: 15px; color: var(--lava-ink); }
+.inifield input { width: 150px; font: 700 18px ui-monospace, "SF Mono", Menlo, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--ink); background: #fff; outline: none; }
+.inifield input:focus { border-color: var(--lava); box-shadow: 0 0 0 3px rgba(255,54,33,.18); }
+.inifield.set { background: var(--green-soft); border-color: var(--green); }
+.inifield.set span { color: var(--green); }
 .fcopy { border: 0; background: transparent; color: var(--c); cursor: pointer; width: 32px; height: 28px; border-radius: 7px; display: grid; place-items: center; }
 .fcopy:hover { background: var(--c-soft); }
 .fcopy.ok { background: var(--c); color: #fff; }
@@ -328,7 +330,6 @@ footer a:hover { color: var(--lava-ink); }
     <a class="btn ghost" href="#ch0">Start the story</a>
     <a class="btn ghost" href="#capabilities"><svg class="ic sm"><use href="#i-help"/></svg>What will we use?</a>
   </div>
-  <label class="inifield"><span>Your initials</span><input id="iniInput" maxlength="6" placeholder="for example dk" autocomplete="off" spellcheck="false" aria-label="Your initials"><small>Filled in everywhere below, and in everything you copy.</small></label>
   <div class="facts" id="hfacts"></div>
   <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><use href="#i-one"/></svg>
 </div></section>
@@ -404,7 +405,7 @@ function stepH(ch, s, i) {
     <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
-      ${where}${s.text ? `<p>${ini(s.text)}</p>` : ''}${s.sample ? sampleH(s.sample) : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
+      ${where}${s.text ? `<p>${ini(s.text)}</p>` : ''}${s.sample ? sampleH(s.sample) : ''}${s.iniField ? '<label class="inifield"><span>Your initials</span><input id="iniInput" maxlength="6" placeholder="e.g. dk" autocomplete="off" spellcheck="false" aria-label="Your initials"></label>' : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
       ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${ini(esc(v))}</pre></div>`).join('') : ''}
       ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${ini(esc(v)).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
       ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
@@ -526,7 +527,7 @@ document.querySelectorAll('section.chapter').forEach(s => io.observe(s));
 const INI_KEY = 'g1b_ini';
 let INI = localStorage.getItem(INI_KEY) || '';
 function withIni(t) { return INI ? t.replace(/<initials>/g, INI) : t; }
-function applyIni() { document.querySelectorAll('.ini').forEach(e => { e.textContent = INI || '<initials>'; e.classList.toggle('set', !!INI); }); }
+function applyIni() { document.querySelectorAll('.ini').forEach(e => { e.textContent = INI || '<initials>'; e.classList.toggle('set', !!INI); }); document.querySelector('.inifield')?.classList.toggle('set', !!INI); }
 const iniInput = document.getElementById('iniInput');
 iniInput.value = INI;
 iniInput.addEventListener('input', () => {
