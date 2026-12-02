@@ -47,11 +47,23 @@ GROUP BY ALL
 ORDER BY over_invoiced_eur DESC
 LIMIT 5"""
 
-INSTRUCTIONS = """The users are DA analysts who check final DA lines before payment. The data is mock data for a workshop.
+INSTRUCTIONS = f"""# Over-invoicing agent
 
+## Purpose
+Answers DA analysts' questions about over-invoicing on final DA lines: where port agents billed above the quote, by how much, and which lines to dispute. The data is mock data for a workshop.
+
+## Data sources
+- {S}.<initials>_overinvoicing_metrics: totals and rankings by port, port agent and expense category. Query its measures with MEASURE().
+- {G}.expense_reconciliation: one row per final DA line. Use it for anything the metric view does not have, such as vessel, customer (buyer_name), region or month.
+- Query the two sources separately; do not join them.
+
+## Money
+- For totals and comparisons across lines, use the *_eur columns. quoted_amount, final_amount and variance_vs_quote are in the line's own currency (EUR or USD).
+
+## Clarification
 When users ask which lines to dispute but do not name a port or a port agent, you must ask a clarification question first, for example: "Which port or port agent should I look at?"
 
-Instructions you must follow when providing summaries:
+## Instructions you must follow when providing summaries
 - Give amounts in EUR, rounded to whole euros.
 - Say which months the numbers cover."""
 
@@ -212,7 +224,7 @@ DATA = {
    "steps": [
      {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_overinvoicing_metrics</code> and the table <code>{G}.expense_reconciliation</code>. Title: <b>&lt;initials&gt; Over-invoicing</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
      {"t": "Tune one column: Port", "where": ["Your agent", "Resources", "your metric view", "Port", "Edit"], "text": "Each column can get extra context for this agent only; Unity Catalog does not change. Open <b>Port</b> and look at each field:<br><b>Description</b>: comes from the comment in your metric view. Edit it here only if this agent needs something different.<br><b>Synonyms</b>: the words your users actually type, in every language they use. Greek colleagues may write <i>λιμάνι</i> (limani) for port.<br><b>Format assistance</b> (Advanced): Genie sees sample values such as <i>Jebel Ali, Antwerp, Valencia</i>, so it knows what a port looks like.<br><b>Entity matching</b> (Advanced): Genie matches the values in a question to the real ones, also with typos, for example <i>Roterdam</i>. Up to 120 text columns per agent.", "fields": [["Synonyms", "harbour, harbor, port of call, λιμάνι, limani"]], "p": "Which λιμάνι has the most over-invoicing?", "check": "Rotterdam (~EUR 88k above the quote): Genie understood the Greek word through the synonym.", "docs": [["Best practices: metadata and synonyms", "genie-agents/best-practices"]]},
-     {"t": "General instructions: keep them short", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", INSTRUCTIONS]], "text": "Text instructions are the last resort. Here only what SQL cannot say: who asks, when to ask a clarification question, and how to write the summary (the summary rules need exactly that heading, at the end). Words like <i>overcharged</i> or <i>billed above the quote</i> do not go here: they are synonyms in your metric view, the column descriptions and the Pages.", "docs": [["Best practices", "genie-agents/best-practices"]]},
+     {"t": "General instructions: keep them short", "where": ["Your agent", "Configure", "General instructions"], "code": [["Markdown", INSTRUCTIONS]], "text": "Genie Code can draft the instructions for you. Then cut: keep only what the data and SQL cannot say. This is a Genie Code draft, edited down: what each column means is already in the column descriptions, words like <i>overcharged</i> are synonyms in your metric view and the Pages, and benchmarks belong to another agent. What is left: purpose, which source to use when, one currency rule, one clarification rule, and the summary rules (they need exactly that heading, at the end).", "docs": [["Best practices", "genie-agents/best-practices"]]},
      {"t": "One example SQL", "where": ["Your agent", "Configure", "Example SQL queries"], "fields": [["Question", "Over-invoiced amount by port agent"]], "code": [["SQL", EXAMPLE_SQL]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."},
      {"t": "One SQL expression", "where": ["Your agent", "Configure", "SQL expressions"], "text": "A filter the analysts say often, defined once on the table:", "fields": [["Type", "Filter"], ["Name", "Lines to dispute"], ["SQL", "review_action = 'dispute'"], ["Synonyms", "disputes, disputed lines"]]},
      {"t": "Ask it", "p": "Which port agents billed most above the quote in Rotterdam?", "check": "Pierhead Agency Rotterdam (~EUR 55k) and Compass Ship Agency Rotterdam (~EUR 33k)."},
