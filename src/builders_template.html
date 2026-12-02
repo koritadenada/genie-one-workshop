@@ -216,6 +216,13 @@ p.scap { font-size: 13px; color: var(--ink-3); margin: 6px 0 0; }
 .fv { font-size: 14.5px; }
 .ini { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
 .code pre .ini { color: #ff8a75; background: rgba(255,54,33,.2); }
+.ini.set { color: var(--green); background: var(--green-soft); }
+.code pre .ini.set { color: #6fe3b8; background: rgba(0,169,114,.22); }
+.inifield { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-top: 22px; width: fit-content; max-width: 100%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px 14px; }
+.inifield span { font-weight: 700; font-size: 14px; }
+.inifield input { width: 120px; font: 600 15px ui-monospace, "SF Mono", Menlo, monospace; border: 0; border-radius: 8px; padding: 7px 10px; color: var(--ink); outline: none; }
+.inifield input:focus { box-shadow: 0 0 0 3px rgba(255,210,122,.7); }
+.inifield small { font-size: 13px; color: #e3eef8; }
 .fcopy { border: 0; background: transparent; color: var(--c); cursor: pointer; width: 32px; height: 28px; border-radius: 7px; display: grid; place-items: center; }
 .fcopy:hover { background: var(--c-soft); }
 .fcopy.ok { background: var(--c); color: #fff; }
@@ -321,6 +328,7 @@ footer a:hover { color: var(--lava-ink); }
     <a class="btn ghost" href="#ch0">Start the story</a>
     <a class="btn ghost" href="#capabilities"><svg class="ic sm"><use href="#i-help"/></svg>What will we use?</a>
   </div>
+  <label class="inifield"><span>Your initials</span><input id="iniInput" maxlength="6" placeholder="for example dk" autocomplete="off" spellcheck="false" aria-label="Your initials"><small>Filled in everywhere below, and in everything you copy.</small></label>
   <div class="facts" id="hfacts"></div>
   <svg class="lamp" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><use href="#i-one"/></svg>
 </div></section>
@@ -479,7 +487,7 @@ document.addEventListener('click', async e => {
   if (pop && !e.target.closest('.pop')) { pop.remove(); pop = null; }
   const c = e.target.closest('.copy');
   if (c) {
-    const text = c.dataset.copy;
+    const text = withIni(c.dataset.copy);
     try { await navigator.clipboard.writeText(text); }
     catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     c.classList.add('ok'); c.innerHTML = ic('i-check', 'sm') + 'Copied';
@@ -498,7 +506,7 @@ document.addEventListener('click', async e => {
   }
   const cp = e.target.closest('.fcopy');
   if (cp) {
-    const text = cp.dataset.copy;
+    const text = withIni(cp.dataset.copy);
     try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     cp.classList.add('ok'); cp.innerHTML = ic('i-check', 'sm'); setTimeout(() => { cp.classList.remove('ok'); cp.innerHTML = ic('i-copy', 'sm'); }, 1400);
     return;
@@ -515,6 +523,18 @@ const io = new IntersectionObserver(es => es.forEach(en => {
   if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
 }), { rootMargin: '-40% 0px -55% 0px' });
 document.querySelectorAll('section.chapter').forEach(s => io.observe(s));
+const INI_KEY = 'g1b_ini';
+let INI = localStorage.getItem(INI_KEY) || '';
+function withIni(t) { return INI ? t.replace(/<initials>/g, INI) : t; }
+function applyIni() { document.querySelectorAll('.ini').forEach(e => { e.textContent = INI || '<initials>'; e.classList.toggle('set', !!INI); }); }
+const iniInput = document.getElementById('iniInput');
+iniInput.value = INI;
+iniInput.addEventListener('input', () => {
+  const v = iniInput.value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6);
+  if (v !== iniInput.value) iniInput.value = v;
+  INI = v; v ? localStorage.setItem(INI_KEY, v) : localStorage.removeItem(INI_KEY); applyIni();
+});
+applyIni();
 </script>
 </body>
 </html>

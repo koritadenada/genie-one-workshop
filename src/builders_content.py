@@ -47,10 +47,13 @@ GROUP BY ALL
 ORDER BY over_invoiced_eur DESC
 LIMIT 5"""
 
-INSTRUCTIONS = """The users are DA analysts who check final DAs before payment.
-"Overcharged" and "billed above the quote" mean the verdict OVER_QUOTE.
-Report amounts in EUR, rounded to whole euros.
-This is mock data for a workshop."""
+INSTRUCTIONS = """The users are DA analysts who check final DA lines before payment. The data is mock data for a workshop.
+
+When users ask which lines to dispute but do not name a port or a port agent, you must ask a clarification question first, for example: "Which port or port agent should I look at?"
+
+Instructions you must follow when providing summaries:
+- Give amounts in EUR, rounded to whole euros.
+- Say which months the numbers cover."""
 
 EXAMPLE_SQL = f"""SELECT `Port agent`, ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
 FROM {S}.<initials>_overinvoicing_metrics
@@ -169,7 +172,7 @@ DATA = {
      {"t": "Open the workspace", "where": ["Open the workspace"], "text": "Sign in with your work email. You have workspace and SQL access, so you see the full workspace, not only Genie One."},
      {"t": "Who we are today", "persona": True},
      {"t": "What we build", "flow": True, "text": "A small <b>Over-invoicing</b> agent on the final DA lines: the question the business asked in their workshop, <i>how much was billed above the quote?</i> The full <b>DA audit</b> agent is the reference."},
-     {"t": "Your sandbox", "text": f"Create everything in <code>{S}</code> and put your initials in every name (for example <code>dk_overinvoicing_metrics</code>), so nobody overwrites anyone else. Replace <code>&lt;initials&gt;</code> in the code below."},
+     {"t": "Your sandbox", "text": f"Create everything in <code>{S}</code> and put your initials in every name (for example <code>dk_overinvoicing_metrics</code>), so nobody overwrites anyone else. Type your initials in the field at the top of this page: they fill in every <code>&lt;initials&gt;</code> below and in everything you copy."},
    ]},
   {"id": "ch1", "c": "blue", "icon": "i-db", "k": "Step 1", "t": "The data", "d": "Small and focused",
    "why": "Start small. The docs recommend five or fewer tables per agent, and only the columns that matter.",
@@ -199,7 +202,7 @@ DATA = {
   {"id": "ch4", "c": "lava", "icon": "i-chart", "k": "Step 4", "t": "One metric view", "d": "Define a KPI once",
    "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, three dimensions, three measures.",
    "steps": [
-     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Replace every <b>&lt;initials&gt;</b> in red with your own initials before you run it, so you do not overwrite anyone else. Every dimension and measure has a <i>comment</i> (Genie and Catalog Explorer show it) and <i>synonyms</i>, the words people use. The tags at the end label your view; they are free tags, not domain tags, so your copy stays out of the business domains.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
+     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Your initials from the top of the page are filled in (green). If you see <b>&lt;initials&gt;</b> in red, type them at the top first, so you do not overwrite anyone else. Every dimension and measure has a <i>comment</i> (Genie and Catalog Explorer show it) and <i>synonyms</i>, the words people use. The tags at the end label your view; they are free tags, not domain tags, so your copy stays out of the business domains.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
      {"t": "Query it with MEASURE()", "code": [["SQL", QUERY_MV]], "check": "Rotterdam first (~EUR 88k above the quote), then Singapore (~EUR 63k) and Genoa (~EUR 41k): the same numbers the business saw in Genie One."},
      {"t": "Certify it", "text": "The description is already in the YAML. Certification tells Genie and business users that the data owner trusts this view.", "code": [["SQL", f"SET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
      {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
@@ -208,7 +211,7 @@ DATA = {
    "why": "Prioritize SQL (metric views, SQL expressions, example SQL) over text. Keep the text instructions short and never contradictory.",
    "steps": [
      {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_overinvoicing_metrics</code> and the table <code>{G}.expense_reconciliation</code>. Title: <b>&lt;initials&gt; Over-invoicing</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
-     {"t": "General instructions: four lines", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", INSTRUCTIONS]], "text": "Who asks, one synonym, one format rule, one disclaimer. Everything else belongs in SQL."},
+     {"t": "General instructions: keep them short", "where": ["Your agent", "Configure", "General instructions"], "code": [["Text", INSTRUCTIONS]], "text": "Text instructions are the last resort. Here only what SQL cannot say: who asks, when to ask a clarification question, and how to write the summary (the summary rules need exactly that heading, at the end). Words like <i>overcharged</i> or <i>billed above the quote</i> do not go here: they are synonyms in your metric view, the column descriptions and the Pages.", "docs": [["Best practices", "genie-agents/best-practices"]]},
      {"t": "One example SQL", "where": ["Your agent", "Configure", "Example SQL queries"], "fields": [["Question", "Over-invoiced amount by port agent"]], "code": [["SQL", EXAMPLE_SQL]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."},
      {"t": "One SQL expression", "where": ["Your agent", "Configure", "SQL expressions"], "text": "A filter the analysts say often, defined once on the table:", "fields": [["Type", "Filter"], ["Name", "Lines to dispute"], ["SQL", "review_action = 'dispute'"], ["Synonyms", "disputes, disputed lines"]]},
      {"t": "Ask it", "p": "Which port agents billed most above the quote in Rotterdam?", "check": "Pierhead Agency Rotterdam (~EUR 55k) and Compass Ship Agency Rotterdam (~EUR 33k)."},
