@@ -205,6 +205,8 @@ details.check .a { margin-top: 6px; padding: 10px 14px; border-radius: 10px; bac
 .fld { display: grid; grid-template-columns: 110px 1fr 36px; align-items: start; gap: 10px; background: color-mix(in srgb, var(--c-soft) 55%, #fff); border: 1px solid color-mix(in srgb, var(--c) 22%, var(--line)); border-radius: 10px; padding: 8px 8px 8px 12px; }
 .fk { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); padding-top: 3px; }
 .fv { font-size: 14.5px; }
+.ini { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
+.code pre .ini { color: #ff8a75; background: rgba(255,54,33,.2); }
 .fcopy { border: 0; background: transparent; color: var(--c); cursor: pointer; width: 32px; height: 28px; border-radius: 7px; display: grid; place-items: center; }
 .fcopy:hover { background: var(--c-soft); }
 .fcopy.ok { background: var(--c); color: #fff; }
@@ -361,6 +363,7 @@ function personaH() {
 /* ---------- render ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ini = h => h.replace(/&lt;initials&gt;/g, '<span class="ini">&lt;initials&gt;</span>');
 const ic = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
 const pillH = (p, t) => p ? `<span class="pill ${p}">${t || (p === 'beta' ? 'Beta' : 'Public Preview')}</span>` : '';
 const store = JSON.parse(localStorage.getItem('g1b') || '{}');
@@ -378,9 +381,9 @@ function stepH(ch, s, i) {
     <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
-      ${where}${s.text ? `<p>${s.text}</p>` : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
-      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${esc(v)}</pre></div>`).join('') : ''}
-      ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${esc(v).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
+      ${where}${s.text ? `<p>${ini(s.text)}</p>` : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
+      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${ini(esc(v))}</pre></div>`).join('') : ''}
+      ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${ini(esc(v)).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
       ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
       ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
       ${s.note ? `<div class="note">${s.note}</div>` : ''}
