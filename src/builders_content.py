@@ -13,21 +13,30 @@ source: {G}.expense_reconciliation
 dimensions:
   - name: Port
     expr: port_name
+    comment: Port of the port call, for example Rotterdam.
   - name: Port agent
     expr: agent_name
+    comment: The local agent company that handled the call and billed the DA.
     synonyms: [agent, agency]
   - name: Expense category
     expr: expense_category
+    comment: Type of cost on the DA line, for example Port dues, Towage or Pilotage.
 measures:
   - name: Lines checked
     expr: COUNT(1)
+    comment: Number of final DA lines compared with their quote.
   - name: Lines over quote
     expr: COUNT(1) FILTER (WHERE verdict = 'OVER_QUOTE')
+    comment: Lines billed more than 2% above their quote (verdict OVER_QUOTE).
     synonyms: [overcharged lines]
   - name: Over-invoiced amount EUR
     expr: SUM(over_invoiced_amount_eur)
+    comment: Final amount minus quoted amount on lines over the quote, in EUR.
     synonyms: [overcharge, billed above the quote]
-$$"""
+$$;
+
+ALTER VIEW {S}.<initials>_overinvoicing_metrics
+SET TAGS ('subject_area' = 'over-invoicing', 'owner' = '<initials>');"""
 
 QUERY_MV = f"""SELECT `Port`,
        MEASURE(`Lines checked`)                   AS lines_checked,
@@ -37,9 +46,6 @@ FROM {S}.<initials>_overinvoicing_metrics
 GROUP BY ALL
 ORDER BY over_invoiced_eur DESC
 LIMIT 5"""
-
-COMMENTS = f"""COMMENT ON VIEW {S}.<initials>_overinvoicing_metrics IS
-  'Over-invoicing on final DA lines: lines checked, lines billed above the quote and the amount above the quote, in EUR. Mock data.';"""
 
 INSTRUCTIONS = """The users are DA analysts who check final DAs before payment.
 "Overcharged" and "billed above the quote" mean the verdict OVER_QUOTE.
@@ -131,6 +137,7 @@ DATA = {
    "facts": [["i-db", "One gold table: 3,338 final DA lines"], ["i-box", "Your sandbox: harborlab.builders_sandbox"], ["i-check", "Reference agent: DA audit"]],
  },
  "TERMS": {
+   "domain": "A business area in Discover, for example Disbursement Accounts, built on a governed tag. Assets with the tag appear in the domain, and every Page belongs to one domain.",
    "metric view": "Governed business metrics in Unity Catalog, written once in YAML. Genie, dashboards and SQL all use the same definition.",
    "benchmark": "A test question with its correct SQL answer. Genie runs it again after every change and scores the result.",
    "Page": "A governed business definition in Discover. Genie One uses published Pages and cites them.",
@@ -177,9 +184,11 @@ DATA = {
      {"t": "Make your own copy of the table", "links": [["Open the SQL editor", "/sql/editor"]], "where": ["SQL editor"], "text": "A wiki belongs to one table, so everyone works on their own copy of expense_reconciliation in the sandbox. <i>LIKE</i> copies the columns with their descriptions, not the wiki; five rows are enough.", "code": [["SQL", f"CREATE TABLE {S}.<initials>_expense_reconciliation\nLIKE {G}.expense_reconciliation USING DELTA;\n\nINSERT INTO {S}.<initials>_expense_reconciliation\nSELECT * FROM {G}.expense_reconciliation LIMIT 5;"]], "check": "A new table <b>&lt;initials&gt;_expense_reconciliation</b> in builders_sandbox: the same 51 columns, all with their descriptions, 5 rows and no wiki yet."},
      {"t": "Exercise: generate a wiki for your table", "ex": True, "pill": "beta", "pillT": "Wikis: Beta", "links": [["Open builders_sandbox", "/explore/data/harborlab/builders_sandbox"], ["Open the gold table and its wiki", "/explore/data/harborlab/portcall_gold/expense_reconciliation"]], "where": ["Catalog", "builders_sandbox", "&lt;initials&gt;_expense_reconciliation", "Overview", "Create wiki"], "text": "Open your table. On the <b>Overview</b> tab click <b>Create wiki</b>, then ask the Genie Code pane in the wiki editor to draft it from the table, its columns and their descriptions. Review the draft and <b>Save as draft</b>. Then compare it with the published wiki on the gold table.", "check": "A draft wiki on your table: a one-line description, a page body (what one row is, the key columns, caveats) and its sources. <b>Publish</b> makes it visible to everyone who can see the table.", "note": "You created the table, so you own it and can write its wiki.", "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
-  {"id": "ch3", "c": "orange", "icon": "i-page", "k": "Step 3", "t": "Business Definitions, Pages", "d": "Terms people say",
-   "why": "A wiki explains one table. A Page defines a business term that can span many assets, in the words people actually use. Genie One uses published Pages in every chat and cites them.",
+  {"id": "ch3", "c": "orange", "icon": "i-page", "k": "Step 3", "t": "Business Definitions, Pages", "d": "Domains, Pages",
+   "why": "Domains organize the assets and the Pages by business area. A wiki explains one table. A Page defines a business term that can span many assets, in the words people actually use. Genie One uses published Pages in every chat and cites them.",
    "steps": [
+     {"t": "Domains: the business areas", "pill": "pp", "pillT": "Domains: Public Preview", "where": ["Discover", "Disbursement Accounts", "DA Audit"], "text": "A <span class=\"term\">domain</span> groups assets by business area, so business users find data by team, not by catalog. Each domain is a governed tag: the tag <i>Operations</i> shows as <b>Disbursement Accounts</b> (renaming changes only the display name), and the subdomain <b>DA Audit</b> is the tag <i>Operations/DA Audit</i>. An asset is in a domain when it carries the tag, and every Page belongs to exactly one domain.", "check": "Disbursement Accounts with two subdomains, <b>DA Audit</b> and <b>DA Workflow</b>, each with its own agents, data and Pages.", "note": "Creating subdomains and adding assets needs MANAGE DOMAIN on the domain, or MANAGE DISCOVER for all of them.", "docs": [["Domains and subdomains", "uc-semantics/domains"]]},
+     {"t": "See what is in a domain", "links": [["Open the SQL editor", "/sql/editor"]], "where": ["SQL editor"], "text": "Domain tags are ordinary Unity Catalog tags, so you can query them. This lists every table and view in the Disbursement Accounts domain and its subdomains.", "code": [["SQL", "SELECT tag_name AS domain, schema_name, table_name\nFROM harborlab.information_schema.table_tags\nWHERE tag_name LIKE 'Operations%'\nORDER BY ALL"]], "check": "One row per asset and domain tag. <i>expense_reconciliation</i> and <i>port_bill_analysis</i> carry both <i>Operations</i> and <i>Operations/DA Audit</i>; <i>da_workflow</i> is in <i>Operations/DA Workflow</i>. An asset carries the parent tag too, because a domain card counts only the assets with its own tag."},
      {"t": "Read a business definition", "pill": "beta", "pillT": "Pages: Beta", "links": [["Open the Page Verdict", "discover/pages/e6c27079-2406-4bd4-9ae4-a0211ff50632", "isDbOne=true"], ["Open the Page Over-invoiced amount", "discover/pages/d5bf7f13-a328-42c0-905f-c1af40eada86", "isDbOne=true"]], "text": "Pages hold the terms people actually say (overcharged, billed above the quote). Genie One uses published Pages in every chat and cites them.", "docs": [["Pages", "uc-semantics/pages"]]},
      {"t": "Exercise: add a missing Page", "ex": True, "where": ["Discover", "Pages", "Create page"], "text": "<b>Cash to master</b> is where the rule verdicts agree least with the analysts (~88%), and it has no Page yet. Copy each field into the form and <b>Save as draft</b>. Many Pages at once: the Genie Code pane in Pages has <b>Bulk import pages</b>.",
       "fields": [["Title", "Cash to master (CTM)"], ["Domain", "DA Audit"], ["Synonyms", "CTM, cash to master, master cash, cash advance to master"],
@@ -190,9 +199,9 @@ DATA = {
   {"id": "ch4", "c": "lava", "icon": "i-chart", "k": "Step 4", "t": "One metric view", "d": "Define a KPI once",
    "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, three dimensions, three measures.",
    "steps": [
-     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Replace every <b>&lt;initials&gt;</b> in red with your own initials before you run it, so you do not overwrite anyone else. Synonyms are the words people use; Genie matches them.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
+     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Replace every <b>&lt;initials&gt;</b> in red with your own initials before you run it, so you do not overwrite anyone else. Every dimension and measure has a <i>comment</i> (Genie and Catalog Explorer show it) and <i>synonyms</i>, the words people use. The tags at the end label your view; they are free tags, not domain tags, so your copy stays out of the business domains.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
      {"t": "Query it with MEASURE()", "code": [["SQL", QUERY_MV]], "check": "Rotterdam first (~EUR 88k above the quote), then Singapore (~EUR 63k) and Genoa (~EUR 41k): the same numbers the business saw in Genie One."},
-     {"t": "Describe and certify it", "code": [["SQL", COMMENTS + f"\nSET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
+     {"t": "Certify it", "text": "The description is already in the YAML. Certification tells Genie and business users that the data owner trusts this view.", "code": [["SQL", f"SET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
      {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
   {"id": "ch5", "c": "blue", "icon": "i-agent", "k": "Step 5", "t": "Build the agent", "d": "Instructions, example SQL",
@@ -238,7 +247,7 @@ DATA = {
    ]},
  ],
  "CAPS": [
-   {"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Pages", "ch3", "beta"], ["Bulk import pages", "ch3"], ["Metric views", "ch4"], ["Table wikis", "ch2", "beta"], ["Certification", "ch4"]]},
+   {"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Domains", "ch3", "pp"], ["Pages", "ch3", "beta"], ["Bulk import pages", "ch3"], ["Metric views", "ch4"], ["Table wikis", "ch2", "beta"], ["Certification", "ch4"]]},
    {"c": "lava", "icon": "i-agent", "t": "Agent", "items": [["General instructions", "ch5"], ["Example SQL", "ch5"], ["SQL expressions", "ch5"], ["Benchmarks", "ch6"]]},
    {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch7"], ["Audit log", "ch7"], ["Genie One tracing", "ch7", "beta"], ["Workspace instructions", "ch8"], ["Budgets", "ch9"], ["Usage dashboard", "ch9"], ["Bundles", "ch9"]]},
  ],
