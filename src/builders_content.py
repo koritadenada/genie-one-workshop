@@ -113,17 +113,6 @@ WHERE action_name IN ('createGenieChatResponse', 'genieStartConversationMessage'
 GROUP BY ALL
 ORDER BY event_date DESC"""
 
-TRACES = """-- Genie One turns of the last 7 days, in an account where tracing is set up
-SELECT time,
-       attributes:['enduser.id']::string            AS requester,
-       attributes:['gen_ai.input.messages']::string AS prompt,
-       (end_time_unix_nano - start_time_unix_nano) / 1e6 AS duration_ms
-FROM <catalog>.<schema>.<trace_table>
-WHERE service_name = 'Genie One'
-  AND (parent_span_id IS NULL OR parent_span_id = '')
-  AND time >= current_timestamp() - INTERVAL 7 DAYS
-ORDER BY time DESC"""
-
 COST = """-- Genie usage per day: GENIE_FREE_USAGE is the free allowance for users
 SELECT usage_date, sku_name,
        ROUND(SUM(usage_quantity), 2) AS dbus
@@ -257,12 +246,11 @@ DATA = {
      {"t": "And a second one", "fields": [["Question", "Are we overcharged more in tariff reset months?"]], "code": [["SQL answer", BENCH_2]]},
      {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about EUR 447k recoverable, and 5.1% of the spend in tariff reset months against 3.6% the rest of the year. If one is Bad, compare the SQL, fix the context (not the question), run again. Remove the measure or the field and run again: the benchmark turns Bad, so you see what each one is worth."},
    ]},
-  {"id": "ch7", "c": "orange", "icon": "i-eye", "k": "Step 7", "t": "Watch it in use", "d": "Monitoring, traces",
+  {"id": "ch7", "c": "orange", "icon": "i-eye", "k": "Step 7", "t": "Watch it in use", "d": "Monitoring, audit log",
    "why": "After go-live, the questions people really ask are the best input for the next round of instructions and benchmarks.",
    "steps": [
      {"t": "The Monitor tab", "where": ["Genie Agents", "DA audit", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage</b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]},
      {"t": "Usage across all agents", "where": ["SQL editor"], "code": [["SQL", AUDIT]], "text": "The audit log is the system of record: every question, every agent, every user."},
-     {"t": "Full traces of Genie One: how to set it up", "pill": "beta", "pillT": "Beta", "where": ["Unity Gateway", "Observability", "Traces"], "text": "Not switched on in this workshop workspace: it needs a metastore admin. In your own account, four things must be true:<br>1. Unity Gateway is on for the account.<br>2. An account admin turns on the <b>Enhanced Unity Gateway</b> preview.<br>3. A metastore admin sets up the <b>unified trace table</b>.<br>4. A workspace admin turns on <b>Genie One Tracing</b> in Previews. Only new turns are traced.<br>Then every Genie One turn is a trace in a Unity Catalog table: who asked, the prompt, the answer, the cited data and each tool call, for example <i>execute_tool create_dashboard</i>. You can also ask Genie One about the traces.", "code": [["SQL", TRACES]], "note": "Traces hold full prompts and answers, also of conversations the reader could not otherwise see: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]},
    ]},
   {"id": "ch8", "c": "lava", "icon": "i-one", "k": "Step 8", "t": "Ship it to Genie One", "d": "Access, domain, consumers",
    "why": "Business users find the agent in Genie One, by their team, and Genie One sends their questions to it by itself.",
@@ -289,7 +277,7 @@ DATA = {
  "CAPS": [
    {"c": "blue", "icon": "i-text", "t": "Semantic layer", "items": [["Column descriptions", "ch2"], ["Domains", "ch3", "pp"], ["Pages", "ch3", "beta"], ["Bulk import pages", "ch3"], ["Metric views", "ch4"], ["Table wikis", "ch2", "beta"], ["Certification", "ch4"]]},
    {"c": "lava", "icon": "i-agent", "t": "Agent", "items": [["General instructions", "ch5"], ["Example SQL", "ch5"], ["SQL expressions", "ch5"], ["Benchmarks", "ch6"]]},
-   {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch7"], ["Audit log", "ch7"], ["Genie One tracing", "ch7", "beta"], ["Consumer access", "ch8"], ["Budgets", "ch9"], ["Usage dashboard", "ch9"], ["Bundles", "ch10"], ["CI/CD", "ch10"]]},
+   {"c": "green", "icon": "i-eye", "t": "Operate", "items": [["Monitor tab", "ch7"], ["Audit log", "ch7"], ["Consumer access", "ch8"], ["Budgets", "ch9"], ["Usage dashboard", "ch9"], ["Bundles", "ch10"], ["CI/CD", "ch10"]]},
  ],
  "MORE": [
    ["Business users workshop", "The Genie One storyline for the business teams.", "./"],
