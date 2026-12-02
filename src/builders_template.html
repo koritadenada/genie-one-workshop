@@ -375,7 +375,7 @@ function promptH(p) {
 }
 function stepH(ch, s, i) {
   const key = ch.id + '.' + i;
-  const where = s.where ? `<div class="where">${s.where.map(w => `<b>${w}</b>`).join(ic('i-right'))}</div>` : '';
+  const where = s.where ? `<div class="where">${s.where.map(w => `<b>${ini(w)}</b>`).join(ic('i-right'))}</div>` : '';
   const docs = s.docs ? `<div class="foot-links">${s.docs.map(([t, u]) => `<a href="${D}${u}" target="_blank" rel="noopener">${ic('i-link', 'sm')}${t}</a>`).join('')}</div>` : '';
   return `<article class="step${store[key] ? ' done' : ''}" data-key="${key}">
     <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
