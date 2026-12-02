@@ -394,18 +394,12 @@ const CH = [
     { t: 'How much could we save, and where?', p: 'How much could we save against our benchmarks, and where is the biggest potential saving, by port and by port agent?', check: 'About <b>EUR 898k</b> of potential savings in total. By port: Santos (~EUR 127k), Houston (~EUR 108k), Rotterdam (~EUR 102k). By port agent: Lighthouse Agencies Houston (~EUR 102k), Harbour Point Agency Santos (~EUR 68k), Lighthouse Agencies Santos (~EUR 59k).' },
     { t: 'Now act on it', act: true, p: 'Draft a professional email to Lighthouse Agencies Houston to negotiate lower prices for our next port calls, using these numbers.', text: 'Same chat: from the numbers straight to the negotiation.', check: 'A polite, firm email ready to edit, asking for lower prices. It should use the numbers from the answer above, for example Port dues (~EUR 51k), Towage (~EUR 28k) and Pilotage (~EUR 11k) above our benchmarks.' },
    ]},
- { id: 'ch5', c: 'blue', icon: 'i-dash', k: 'Chapter 5', t: 'Ask your dashboards', d: 'Ask Genie on a dashboard',
-   why: 'The dashboards you already use can answer questions too. Behind this one is the DA audit agent, so you ask about any chart without leaving it.',
-   steps: [
-    { t: 'Open the dashboard', links: [['Open the dashboard Disbursement accounts overview', '/one/chat/dashboardsv3/01f1e7f0aae3189f93c7a0aaa9fd844e/published', 'utm_source=databricks-one']], text: 'The dashboard of the Disbursement Accounts team, also pinned on the Genie One home page.', check: 'Final DA spend, over-invoiced amount, lines to check and payments on hold at the top, then the charts.' },
-    { t: 'Ask about a chart', text: 'Click <b>Ask Genie</b>: a chat opens next to the charts. Click the chart <b>Over-invoiced by expense (EUR)</b>: its title appears in the chat. Then ask:', p: 'Why are Port dues so far above the other expenses?', check: 'Port dues ~EUR 216k above the quote, about twice Towage (~EUR 110k). About as many lines go over the quote in each (~184), but port dues lines are bigger, so each overcharge is bigger (~EUR 1,170 a line against ~EUR 600 for Towage). Rotterdam and Singapore lead.', note: 'Dashboard filters do not carry into the chat with an agent: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
-   ]},
-{ id: 'ch6', c: 'green', icon: 'i-skill', k: 'Chapter 6', t: 'Reuse your team\'s recipes', d: 'Skills',
+{ id: 'ch5', c: 'green', icon: 'i-skill', k: 'Chapter 5', t: 'Reuse your team\'s recipes', d: 'Skills',
    why: 'A skill is what you always do, written once: every review comes out the same, for everyone.',
    steps: [
     { t: 'Run the customer review recipe', p: '/customer-review Atlas Ocean Transport', text: 'A <span class="term">skill</span> is a recipe the team wrote once: which data, which blocks, which format. Type <b>/</b> and its name to run it. Every customer review comes out the same.', docs: [['Skills', 'genie-one/skills']], check: 'A one-page review: 71 port calls, ~EUR 2.54M spend managed, ~EUR 96k over-invoicing caught (57 lines to dispute), ~EUR 186k savings found against benchmarks, FDA turnaround slightly better than the platform average, and next steps.' },
    ]},
- { id: 'ch7', c: 'orange', icon: 'i-page', k: 'Chapter 7', t: 'Prepare for meetings and collaborate', d: 'Docs, slides, Pages',
+ { id: 'ch6', c: 'orange', icon: 'i-page', k: 'Chapter 6', t: 'Prepare for meetings and collaborate', d: 'Docs, slides, Pages',
    why: 'From an answer to something your manager or your customer can read, shared with the colleagues who work on it with you.',
    steps: [
     { t: 'Draft a document', p: 'Draft a document from the customer review that I can share with the customer before the meeting.', text: 'Run it in the same chat as the customer review.', check: 'A document in a pane next to the chat: edit it, comment on it, see version history. Numbers keep their citations.', docs: [['Documents', 'genie-one/documents']] },
@@ -414,16 +408,22 @@ const CH = [
     { t: 'Post-meeting: Send the review to the customer', p: 'Send the customer review document to Atlas Ocean Transport at operations@atlas-ocean.example, with a short thank-you note for today\'s meeting and the next steps we agreed.', text: 'Same chat. The address is made up for the workshop.', check: 'A short thank-you email to the made-up address with the review: ~EUR 96k over-invoicing caught, ~EUR 186k savings found, and the next steps.' },
 
    ]},
- { id: 'ch8', c: 'lava', icon: 'i-clock', k: 'Chapter 8', t: 'Schedule and automate', d: 'Scheduled tasks',
+ { id: 'ch7', c: 'lava', icon: 'i-clock', k: 'Chapter 7', t: 'Schedule and automate', d: 'Scheduled tasks',
    why: 'Now it runs without you.',
    steps: [
     { t: 'Schedule the customer review', p: 'On the first Monday of every month at 8:00, prepare the customer review for Atlas Ocean Transport with the document and the slide deck for the customer meeting, and email it to me and to my colleague Darius.', check: 'A task under <b>Schedules</b>. Each run posts the result in a chat thread and emails it to you with the visualizations and a PDF.', docs: [['Scheduled tasks', 'genie-one/scheduled-tasks']] },
     { t: 'Run it now', where: ['Schedules', 'your task', 'Run now'], text: 'No need to wait for the first Monday. Edit the title, instructions or time zone in the same place.' }
    ]},
- { id: 'ch9', c: 'blue', icon: 'i-upload', k: 'Chapter 9', t: 'Bring your own file', d: 'Upload and combine',
+ { id: 'ch8', c: 'blue', icon: 'i-upload', k: 'Chapter 8', t: 'Bring your own file', d: 'Upload and combine',
    why: 'A customer sends a spreadsheet: combine it with the governed data, in the same chat.',
    steps: [
     { t: 'Upload a file and combine it', where: ['+', 'Add files'], text: 'Atlas Ocean Transport sent its planned port calls for next quarter. Download <a href="planned_port_calls.csv" download>planned_port_calls.csv</a>, add it to a chat, then ask:', p: 'Using the uploaded file of planned port calls from Atlas Ocean Transport, estimate next quarter\'s port costs per port with our average cost per call, and the total.', check: 'A table per port: planned calls times the average cost per call, in total about <b>EUR 1.62M</b>. Rotterdam is the biggest (14 calls at ~EUR 35.1k, ~EUR 491k), then Singapore (10 at ~EUR 37.1k) and Antwerp (8 at ~EUR 30.6k). If Genie uses a shorter period for the average, the total moves a little. The file stays private to this conversation.', docs: [['Upload files', 'genie-one/chat']] }
+   ]},
+ { id: 'ch9', c: 'orange', icon: 'i-dash', k: 'Chapter 9', t: 'Ask your dashboards', d: 'Ask Genie on a dashboard',
+   why: 'The dashboards you already use can answer questions too. Behind this one is the DA audit agent, so you ask about any chart without leaving it.',
+   steps: [
+    { t: 'Open the dashboard', links: [['Open the dashboard Disbursement accounts overview', '/one/chat/dashboardsv3/01f1e7f0aae3189f93c7a0aaa9fd844e/published', 'utm_source=databricks-one']], text: 'The dashboard of the Disbursement Accounts team, also pinned on the Genie One home page.', check: 'Final DA spend, over-invoiced amount, lines to check and payments on hold at the top, then the charts.' },
+    { t: 'Ask about a chart', text: 'Click <b>Ask Genie</b>: a chat opens next to the charts. Click the chart <b>Over-invoiced by expense (EUR)</b>: its title appears in the chat. Then ask:', p: 'Why are Port dues so far above the other expenses?', check: 'Port dues ~EUR 216k above the quote, about twice Towage (~EUR 110k). About as many lines go over the quote in each (~184), but port dues lines are bigger, so each overcharge is bigger (~EUR 1,170 a line against ~EUR 600 for Towage). Rotterdam and Singapore lead.', note: 'Dashboard filters do not carry into the chat with an agent: say the filter in your question.', docs: [['Ask Genie on dashboards', 'dashboards/genie-spaces']] }
    ]},
  { id: 'ch10', c: 'green', icon: 'i-memory', k: 'Chapter 10', t: 'Ask Genie to remember', d: 'Memory, past chats',
    why: 'Tell Genie once what you always say, and it uses it in every new chat, only for you.',
@@ -478,10 +478,10 @@ const TEAMS = [
 
 const CAPS = [
   { c: 'blue', icon: 'i-one', t: 'Land and find', items: [['Branded home page', 'ch1'], ['For you and favorites', 'ch1'], ['Search', 'ch1'], ['Discover', 'ch2'], ['Domains', 'ch2', 'pp'], ['Pages', 'ch2', 'beta'], ['Certified assets', 'ch2'], ['Request access', 'ch2']] },
-  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch9']] },
-  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch5']] },
-  { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch10'], ['Past conversations', 'ch10'], ['Team skills', 'ch6']] },
-  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch7'], ['Slides', 'ch7', 'beta'], ['Share a chat', 'ch7'], ['Scheduled tasks', 'ch8']] },
+  { c: 'orange', icon: 'i-chat', t: 'Ask', items: [['Chat in plain language', 'ch3'], ['Follow-up questions', 'ch3'], ['Charts', 'ch3'], ['Citations', 'ch3'], ['Answers from Pages', 'ch3'], ['File upload', 'ch8']] },
+  { c: 'lava', icon: 'i-agent', t: 'Go deep', items: [['Genie Agents', 'ch4'], ['An agent per team', 'tracks'], ['Ask Genie on dashboards', 'ch9']] },
+  { c: 'blue', icon: 'i-memory', t: 'Remember and reuse', items: [['Memory', 'ch10'], ['Past conversations', 'ch10'], ['Team skills', 'ch5']] },
+  { c: 'green', icon: 'i-page', t: 'Create, share, automate', items: [['Documents', 'ch6'], ['Slides', 'ch6', 'beta'], ['Share a chat', 'ch6'], ['Scheduled tasks', 'ch7']] },
   { c: 'navy', icon: 'i-live', t: 'Anywhere', items: [['Mobile', 'ch11'], ['Desktop', 'ch11'], ['Chrome new tab', 'ch11', 'beta'], ['Slack', 'ch11'], ['Microsoft Teams', 'ch11']] }
 ];
 
