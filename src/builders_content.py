@@ -67,20 +67,36 @@ When users ask which lines to dispute but do not name a port or a port agent, yo
 - Give amounts in EUR, rounded to whole euros.
 - Say which months the numbers cover."""
 
-EXAMPLE_SQL = f"""SELECT `Port agent`, ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
-FROM {S}.<initials>_overinvoicing_metrics
-GROUP BY ALL
-ORDER BY over_invoiced_eur DESC"""
+EXAMPLE_SQL = f"""-- Same port agent, same expense category, over the quote 3 or more months in a row
+WITH monthly AS (
+  SELECT agent_name, expense_category, call_month,
+         SUM(over_invoiced_amount_eur) AS over_invoiced_eur
+  FROM {G}.expense_reconciliation
+  WHERE verdict = 'OVER_QUOTE'
+  GROUP BY ALL
+),
+runs AS (
+  SELECT *, add_months(call_month, -CAST(ROW_NUMBER() OVER (
+           PARTITION BY agent_name, expense_category ORDER BY call_month) AS INT)) AS run_id
+  FROM monthly
+)
+SELECT agent_name, expense_category,
+       COUNT(*) AS months_in_a_row, MIN(call_month) AS first_month, MAX(call_month) AS last_month,
+       ROUND(SUM(over_invoiced_eur)) AS over_invoiced_eur
+FROM runs
+GROUP BY agent_name, expense_category, run_id
+HAVING COUNT(*) >= 3
+ORDER BY months_in_a_row DESC, over_invoiced_eur DESC"""
 
-BENCH_1 = f"""SELECT ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
-FROM {S}.<initials>_overinvoicing_metrics
-WHERE `Port` = 'Rotterdam'"""
+BENCH_1 = f"""SELECT ROUND(SUM(over_invoiced_amount_eur)) AS recoverable_eur
+FROM {G}.expense_reconciliation
+WHERE expense_category <> 'Cash to master'"""
 
-BENCH_2 = f"""SELECT `Expense category`, ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
-FROM {S}.<initials>_overinvoicing_metrics
+BENCH_2 = f"""SELECT CASE WHEN MONTH(call_month) = 1 THEN 'Tariff reset month' ELSE 'Rest of year' END AS season,
+       ROUND(100 * SUM(over_invoiced_amount_eur) / SUM(final_amount_eur), 1) AS over_invoiced_pct_of_spend
+FROM {G}.expense_reconciliation
 GROUP BY ALL
-ORDER BY over_invoiced_eur DESC
-LIMIT 1"""
+ORDER BY season DESC"""
 
 AUDIT = """-- Questions per day, per surface (Genie One chat or a Genie Agent)
 SELECT event_date,
@@ -94,12 +110,16 @@ WHERE action_name IN ('createGenieChatResponse', 'genieStartConversationMessage'
 GROUP BY ALL
 ORDER BY event_date DESC"""
 
-TRACES = """-- Genie One turns in the unified trace table (Beta): replace with your table
-SELECT *
+TRACES = """-- Genie One turns of the last 7 days, in an account where tracing is set up
+SELECT time,
+       attributes:['enduser.id']::string            AS requester,
+       attributes:['gen_ai.input.messages']::string AS prompt,
+       (end_time_unix_nano - start_time_unix_nano) / 1e6 AS duration_ms
 FROM <catalog>.<schema>.<trace_table>
 WHERE service_name = 'Genie One'
-ORDER BY 1 DESC
-LIMIT 50"""
+  AND (parent_span_id IS NULL OR parent_span_id = '')
+  AND time >= current_timestamp() - INTERVAL 7 DAYS
+ORDER BY time DESC"""
 
 COST = """-- Genie usage per day: GENIE_FREE_USAGE is the free allowance for users
 SELECT usage_date, sku_name,
@@ -220,30 +240,29 @@ DATA = {
      {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
   {"id": "ch5", "c": "blue", "icon": "i-agent", "k": "Step 5", "t": "Build the agent", "d": "Instructions, example SQL",
-   "why": "Prioritize SQL (metric views, SQL expressions, example SQL) over text. Keep the text instructions short and never contradictory.",
+   "why": "Teach the agent what is not in the data: the analysts' own words and rules. Prioritize SQL (metric views, SQL expressions, example SQL) over text, and keep the text instructions short and never contradictory.",
    "steps": [
      {"t": "Create it", "where": ["Genie Agents", "New"], "text": f"Add two data sources only: your metric view <code>{S}.&lt;initials&gt;_overinvoicing_metrics</code> and the table <code>{G}.expense_reconciliation</code>. Title: <b>&lt;initials&gt; Over-invoicing</b>.", "docs": [["Set up an agent", "genie-agents/set-up"]]},
      {"t": "Tune one column: Port", "where": ["Your agent", "Resources", "your metric view", "Port", "Edit"], "text": "Each column can get extra context for this agent only; Unity Catalog does not change. Open <b>Port</b> and look at each field:<br><b>Description</b>: comes from the comment in your metric view. Edit it here only if this agent needs something different.<br><b>Synonyms</b>: the words your users actually type, in every language they use. Greek colleagues may write <i>λιμάνι</i> (limani) for port.<br><b>Format assistance</b> (Advanced): Genie sees sample values such as <i>Jebel Ali, Antwerp, Valencia</i>, so it knows what a port looks like.<br><b>Entity matching</b> (Advanced): Genie matches the values in a question to the real ones, also with typos, for example <i>Roterdam</i>. Up to 120 text columns per agent.", "fields": [["Synonyms", "harbour, harbor, port of call, λιμάνι, limani"]], "p": "Which λιμάνι has the most over-invoicing?", "check": "Rotterdam (~EUR 88k above the quote): Genie understood the Greek word through the synonym.", "docs": [["Best practices: metadata and synonyms", "genie-agents/best-practices"]]},
      {"t": "General instructions: keep them short", "where": ["Your agent", "Configure", "Instructions"], "code": [["Markdown", INSTRUCTIONS]], "text": "Genie Code can draft the instructions for you. Then cut: keep only what the data and SQL cannot say. This is a Genie Code draft, edited down: what each column means is already in the column descriptions, words like <i>overcharged</i> are synonyms in your metric view and the Pages, and benchmarks belong to another agent. What is left: purpose, which source to use when, one currency rule, one clarification rule, and the summary rules (they need exactly that heading, at the end).", "docs": [["Best practices", "genie-agents/best-practices"]]},
-     {"t": "One example SQL", "where": ["Your agent", "Configure", "Examples", "Add"], "fields": [["Question", "Over-invoiced amount by port agent"]], "code": [["SQL", EXAMPLE_SQL]], "text": "Use the most typical phrasing as the title. One good example beats a paragraph of text."},
-     {"t": "One SQL expression", "where": ["Your agent", "Configure", "Examples", "Add", "Filter"], "text": "A filter the analysts say often, defined once. The code needs the table name in front of the column; the instructions tell Genie when to use it.", "fields": [["Name", "Lines to dispute"], ["Code", "expense_reconciliation.review_action = 'dispute'"], ["Synonyms", "disputes, disputed lines, lines to challenge"], ["Instructions", "Apply when users ask about lines to dispute: final DA lines the analyst should challenge with the port agent before paying. Only lines over the quote (verdict OVER_QUOTE) can be disputed."]], "docs": [["SQL expressions", "genie-agents/tune-quality#sql-expressions"]]},
-     {"t": "Ask it", "p": "Which port agents billed most above the quote in Rotterdam?", "check": "Pierhead Agency Rotterdam (~EUR 55k) and Compass Ship Agency Rotterdam (~EUR 33k)."},
-     {"t": "Ask it with the filter", "p": "How many lines to dispute does each port agent in Rotterdam have?", "check": "Pierhead Agency Rotterdam 27, Compass Ship Agency Rotterdam 22. The SQL uses your filter <i>review_action = 'dispute'</i> (Lines to dispute)."},
+     {"t": "Example SQL: repeat offenders", "where": ["Your agent", "Configure", "Examples", "Add"], "text": "Example SQL is for the questions Genie cannot work out alone. <i>Repeat offender</i> is the analysts' word for a port agent who overcharges the same expense month after month; it is in no column, and the query needs months in a row. First ask the question below <b>before</b> you add the example, then add it and ask again.", "fields": [["Question", "Which port agents are repeat offenders?"]], "code": [["SQL", EXAMPLE_SQL]], "p": "Which port agents are repeat offenders?", "check": "With the example: <b>Pierhead Agency Rotterdam</b>, Towage, over the quote 6 months in a row (March to August 2026, ~EUR 6.4k), then Mainsail Port Services Valencia (Pilotage, 5 months) and Bayview Maritime Antwerp and Portline Services Singapore (Port dues, 4 months each). Without it, Genie guesses: usually the agents with the most over-quote lines in total."},
+     {"t": "SQL expression: tariff reset month", "where": ["Your agent", "Configure", "Examples", "Add", "Field"], "text": "Ports publish new tariffs on 1 January, but quotes written in December still use the old ones. That knowledge is in the analysts' heads, not in the data. A field puts it into the agent. Ask before and after.", "fields": [["Name", "Tariff reset month"], ["Code", "CASE WHEN MONTH(expense_reconciliation.call_month) = 1 THEN 'Tariff reset month' ELSE 'Rest of year' END"], ["Synonyms", "tariff reset, new tariffs, January tariff change"], ["Instructions", "Ports publish new tariffs on 1 January, so January calls are often billed above quotes written with the old tariff. Use this field when users ask about tariff resets or new tariffs."]], "p": "Are we overcharged more in tariff reset months?", "check": "Yes: in January ~5.1% of the spend is billed above the quote (~EUR 30.5k a month), against ~3.6% the rest of the year (~EUR 20.0k a month). Without the field, Genie has to guess what a tariff reset is.", "docs": [["SQL expressions", "genie-agents/tune-quality#sql-expressions"]]},
+     {"t": "SQL expression: recoverable over-invoicing", "where": ["Your agent", "Configure", "Examples", "Add", "Measure"], "text": "Not every euro above the quote can be claimed back. Cash to master is cash handed to the captain and checked against the signed receipt, not against the quote (see the Page in step 3). A measure gives the business number, not the raw sum.", "fields": [["Name", "Recoverable over-invoicing"], ["Code", "SUM(CASE WHEN expense_reconciliation.expense_category <> 'Cash to master' THEN expense_reconciliation.over_invoiced_amount_eur ELSE 0 END)"], ["Synonyms", "recoverable amount, amount to claim back, recoverable overcharge"], ["Instructions", "The amount above the quote that can be claimed back from port agents, in EUR. Cash to master is excluded: it is checked against the master's signed receipt, not the quote. Use it when users ask what they can recover or claim back."]], "p": "How much can we recover from port agents?", "check": "About <b>EUR 447k</b>, not the EUR 461k of the raw sum: the 141 Cash to master lines (~EUR 14k) are left out.", "docs": [["SQL expressions", "genie-agents/tune-quality#sql-expressions"]]},
    ]},
   {"id": "ch6", "c": "green", "icon": "i-check", "k": "Step 6", "t": "Test with benchmarks", "d": "Questions with answers",
    "why": "A benchmark is a question with its correct SQL. Run them after every change: you see at once what got better or worse.",
    "steps": [
      {"t": "Look at the reference", "where": ["Genie Agents", "DA audit", "Benchmarks"], "text": "Questions with their SQL answers. <b>Run</b> them and open the results: Good when the result matches, Bad otherwise.", "docs": [["Benchmarks", "genie-agents/monitor"]]},
-     {"t": "Add two to your agent", "where": ["Your agent", "Benchmarks"], "fields": [["Question", "How much was billed above the quote in Rotterdam?"]], "code": [["SQL answer", BENCH_1]], "text": "Add 2 to 4 phrasings of each question."},
-     {"t": "And a second one", "fields": [["Question", "Which expense category is billed furthest above the quote?"]], "code": [["SQL answer", BENCH_2]]},
-     {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about EUR 88k for Rotterdam, and Port dues (~EUR 216k). If one is Bad, compare the SQL, fix the context (not the question), run again."},
+     {"t": "Add two to your agent", "where": ["Your agent", "Benchmarks"], "fields": [["Question", "How much can we recover from port agents?"]], "code": [["SQL answer", BENCH_1]], "text": "Test what you taught it, not what Genie knows anyway. Add 2 to 4 phrasings of each question, for example <i>How much can we claim back?</i>"},
+     {"t": "And a second one", "fields": [["Question", "Are we overcharged more in tariff reset months?"]], "code": [["SQL answer", BENCH_2]]},
+     {"t": "Run and read", "where": ["Your agent", "Benchmarks", "Run"], "check": "Both Good: about EUR 447k recoverable, and 5.1% of the spend in tariff reset months against 3.6% the rest of the year. If one is Bad, compare the SQL, fix the context (not the question), run again. Remove the measure or the field and run again: the benchmark turns Bad, so you see what each one is worth."},
    ]},
   {"id": "ch7", "c": "orange", "icon": "i-eye", "k": "Step 7", "t": "Watch it in use", "d": "Monitoring, traces",
    "why": "After go-live, the questions people really ask are the best input for the next round of instructions and benchmarks.",
    "steps": [
      {"t": "The Monitor tab", "where": ["Genie Agents", "DA audit", "Monitor"], "text": "Every question and answer, with ratings and filters by time, user and status. <b>Analyze Agent Usage</b> asks Genie Code to review the last six months.", "docs": [["Monitor an agent", "genie-agents/monitor"]]},
      {"t": "Usage across all agents", "where": ["SQL editor"], "code": [["SQL", AUDIT]], "text": "The audit log is the system of record: every question, every agent, every user."},
-     {"t": "Full traces of Genie One", "pill": "beta", "pillT": "Beta", "text": "Turn on <b>Genie One Tracing</b> in Previews (after the account admin enables Enhanced Unity Gateway and a metastore admin sets up the unified trace table). Each turn lands in the table: prompt, answer, cited assets, tool calls.", "code": [["SQL", TRACES]], "note": "Traces hold full prompts and answers: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]},
+     {"t": "Full traces of Genie One: how to set it up", "pill": "beta", "pillT": "Beta", "where": ["Unity Gateway", "Observability", "Traces"], "text": "Not switched on in this workshop workspace: it needs a metastore admin. In your own account, four things must be true:<br>1. Unity Gateway is on for the account.<br>2. An account admin turns on the <b>Enhanced Unity Gateway</b> preview.<br>3. A metastore admin sets up the <b>unified trace table</b>.<br>4. A workspace admin turns on <b>Genie One Tracing</b> in Previews. Only new turns are traced.<br>Then every Genie One turn is a trace in a Unity Catalog table: who asked, the prompt, the answer, the cited data and each tool call, for example <i>execute_tool create_dashboard</i>. You can also ask Genie One about the traces.", "code": [["SQL", TRACES]], "note": "Traces hold full prompts and answers, also of conversations the reader could not otherwise see: restrict who can read the table and set a retention.", "docs": [["Genie traces", "ai-gateway/genie-traces"]]},
    ]},
   {"id": "ch8", "c": "lava", "icon": "i-one", "k": "Step 8", "t": "Ship it to Genie One", "d": "Access, domain, routing",
    "why": "Business users find the agent in Genie One, by their team, and Genie One routes their questions to it.",
