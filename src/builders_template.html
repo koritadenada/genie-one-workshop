@@ -215,6 +215,7 @@ p.scap { font-size: 13px; color: var(--ink-3); margin: 6px 0 0; }
 .fk { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); padding-top: 3px; }
 .fv { font-size: 14.5px; }
 .ini { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
+.code pre.wrap { white-space: pre-wrap; }
 .code pre .ini { color: #ff8a75; background: rgba(255,54,33,.2); }
 .ini.set { color: var(--green); background: var(--green-soft); }
 .ini-static { color: var(--lava-ink); background: var(--lava-soft); font-weight: 700; border-radius: 4px; padding: 0 3px; }
@@ -405,9 +406,10 @@ function stepH(ch, s, i) {
     <button class="chk" aria-label="Mark as done">${ic('i-check', 'sm')}</button>
     <div>
       <h3><span class="sid">${ch.id === 'ch0' ? '' : ch.id.slice(2) + '.' + (i + 1)}</span>${s.t}${s.ex ? '<span class="pill ex">Exercise</span>' : ''}${pillH(s.pill, s.pillT)}</h3>
-      ${where}${s.text ? `<p>${ini(s.text)}</p>` : ''}${s.sample ? sampleH(s.sample) : ''}${s.iniField ? '<label class="inifield"><span>Your initials</span><input id="iniInput" maxlength="6" placeholder="e.g. dk" autocomplete="off" spellcheck="false" aria-label="Your initials"></label>' : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}${s.p ? promptH(s.p) : ''}
-      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre>${ini(esc(v))}</pre></div>`).join('') : ''}
+      ${where}${s.text ? `<p>${ini(s.text)}</p>` : ''}${s.sample ? sampleH(s.sample) : ''}${s.iniField ? '<label class="inifield"><span>Your initials</span><input id="iniInput" maxlength="6" placeholder="e.g. dk" autocomplete="off" spellcheck="false" aria-label="Your initials"></label>' : ''}${s.flow ? flowH() : ''}${s.persona ? personaH() : ''}
+      ${s.code ? s.code.map(([k, v]) => `<div class="code"><div class="cbar"><span>${k}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div><pre class="${/^(Text|Markdown)$/.test(k) ? 'wrap' : ''}">${ini(esc(v))}</pre></div>`).join('') : ''}
       ${s.fields ? `<div class="fields">${s.fields.map(([k, v]) => `<div class="fld"><span class="fk">${k}</span><span class="fv">${ini(esc(v)).replace(/\n/g, '<br>')}</span><button class="fcopy" data-copy="${esc(v)}" aria-label="Copy ${k}">${ic('i-copy', 'sm')}</button></div>`).join('')}</div>` : ''}
+      ${s.p ? promptH(s.p) : ''}
       ${s.chips ? `<div class="persona">${s.chips.map(([i, t]) => `<span>${ic(i, 'sm')}${t}</span>`).join('')}</div>` : ''}
       ${s.links ? `<div class="links">${s.links.map(([t, tab, q]) => `<a class="btn tab" href="${wsTab(tab, q)}" target="_blank" rel="noopener">${ic('i-ext', 'sm')}${t}</a>`).join('')}</div>` : ''}
       ${s.note ? `<div class="note">${s.note}</div>` : ''}
