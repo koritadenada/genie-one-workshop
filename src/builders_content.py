@@ -8,16 +8,36 @@ G = "harborlab.portcall_gold"
 METRIC_VIEW = f"""CREATE OR REPLACE VIEW {S}.<initials>_overinvoicing_metrics
 WITH METRICS LANGUAGE YAML AS $$
 version: 1.1
-comment: Final DA lines against their quote, per port, port agent and expense category. Amounts in EUR.
+comment: Final DA lines against their quote, per port, region, port agent, buyer type and expense category. Amounts in EUR.
+# The fact: one row per final DA line
 source: {G}.expense_reconciliation
+# The dimensions: each fact row matches exactly one port and one buyer (many-to-one)
+joins:
+  - name: port_dim
+    source: harborlab.portcall_silver.port
+    on: source.port_name = port_dim.name
+  - name: buyer_dim
+    source: harborlab.portcall_silver.buyer
+    on: source.buyer_name = buyer_dim.name
 dimensions:
   - name: Port
     expr: port_name
     comment: Port of the port call, for example Rotterdam.
+  - name: Region
+    expr: port_dim.region
+    comment: Region of the port, for example North Europe or Mediterranean. From the port dimension.
+    synonyms: [area, geography]
+  - name: Country
+    expr: port_dim.country
+    comment: Country of the port. From the port dimension.
   - name: Port agent
     expr: agent_name
     comment: The local agent company that handled the call and billed the DA.
     synonyms: [agent, agency]
+  - name: Buyer type
+    expr: buyer_dim.company_type
+    comment: Kind of customer behind the port call (SHIPOWNER, OPERATOR or CHARTERER). From the buyer dimension.
+    synonyms: [customer type, client type]
   - name: Expense category
     expr: expense_category
     comment: Type of cost on the DA line, for example Port dues, Towage or Pilotage.
@@ -46,6 +66,14 @@ FROM {S}.<initials>_overinvoicing_metrics
 GROUP BY ALL
 ORDER BY over_invoiced_eur DESC
 LIMIT 5"""
+
+QUERY_MV_DIMS = f"""-- Region comes from the port table, Buyer type from the buyer table: no join in your query
+SELECT `Region`, `Buyer type`,
+       ROUND(MEASURE(`Over-invoiced amount EUR`)) AS over_invoiced_eur
+FROM {S}.<initials>_overinvoicing_metrics
+GROUP BY ALL
+ORDER BY over_invoiced_eur DESC
+LIMIT 6"""
 
 INSTRUCTIONS = f"""# Over-invoicing agent
 
@@ -147,7 +175,7 @@ Over-invoicing on final DA lines: how many lines we checked, how many were bille
 ## How to use it
 - Over quote = the final line is more than 2% above its quote (Page: Verdict).
 - Over-invoiced amount = final amount minus quoted amount, in EUR (Page: Over-invoiced amount).
-- Group by Port, Port agent or Expense category.
+- Group by Port, Region, Country, Port agent, Buyer type or Expense category. Region and Country come from the port table, Buyer type from the buyer table.
 
 ## Owner
 DA audit data team. Mock data for the workshop."""
@@ -228,13 +256,13 @@ DATA = {
                  ["Page body", "## Definition\n**Cash to master (CTM)** is cash that the port agent delivers to the master on board during the port call, for example for crew wages or small purchases. The agent pays it out and bills it in the final DA (FDA) as a separate line.\n\n## How we check it\nA CTM line must match the amount the master signed for. It is often quoted at 0 in the PDA and billed later, so compare it with the signed receipt in the final DA pack, not only with the quote.\n\n## Where to find it\nExpense category Cash to master in portcall_gold.expense_reconciliation."]],
       "check": "A draft under <b>Show drafts</b>, used by Genie only for you until a curator publishes it. Then ask Genie One: <i>What is CTM?</i>"},
    ]},
-  {"id": "ch4", "c": "lava", "icon": "i-chart", "k": "Step 4", "t": "One metric view", "d": "Define a KPI once",
-   "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Keep it simple: one source, three dimensions, three measures.",
+  {"id": "ch4", "c": "lava", "icon": "i-chart", "k": "Step 4", "t": "One metric view", "d": "A small star schema",
+   "why": "A metric view defines each KPI once, in YAML, so Genie, dashboards and SQL give the same number. Model it as a small star schema: the DA lines are the fact, joined to two dimension tables, port and buyer. Six dimensions, three measures.",
    "steps": [
-     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Your initials from <b>Before you start</b> are filled in (green). If you see <b>&lt;initials&gt;</b> in red, type them there first, so you do not overwrite anyone else. Every dimension and measure has a <i>comment</i> (Genie and Catalog Explorer show it) and <i>synonyms</i>, the words people use. The tags at the end label your view; they are free tags, not domain tags, so your copy stays out of the business domains.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"]]},
-     {"t": "Query it with MEASURE()", "code": [["SQL", QUERY_MV]], "check": "Rotterdam first (~EUR 88k above the quote), then Singapore (~EUR 63k) and Genoa (~EUR 41k): the same numbers the business saw in Genie One."},
+     {"t": "Create it", "where": ["SQL editor"], "code": [["SQL + YAML", METRIC_VIEW]], "text": "Your initials from <b>Before you start</b> are filled in (green). If you see <b>&lt;initials&gt;</b> in red, type them there first, so you do not overwrite anyone else. Every dimension and measure has a <i>comment</i> (Genie and Catalog Explorer show it) and <i>synonyms</i>, the words people use. The <i>joins</i> bring in the dimension tables: each DA line matches exactly one port and one buyer (many-to-one), so totals never double. The tags at the end label your view; they are free tags, not domain tags, so your copy stays out of the business domains.", "docs": [["Metric views", "uc-semantics/metric-views/"], ["YAML reference", "uc-semantics/metric-views/yaml-reference"], ["Joins", "metric-views/data-modeling/joins"]]},
+     {"t": "Query it with MEASURE()", "code": [["SQL: by port", QUERY_MV], ["SQL: by region and buyer type", QUERY_MV_DIMS]], "text": "The second query groups by columns from the dimension tables, without writing a join: the metric view does it.", "check": "By port: Rotterdam first (~EUR 88k above the quote), then Singapore (~EUR 63k) and Genoa (~EUR 41k), the same numbers the business saw in Genie One. By region and buyer type: North Europe operators (~EUR 67k) and charterers (~EUR 64k) first, then Mediterranean charterers (~EUR 51k). North Europe is the biggest region in total, ~EUR 165k."},
      {"t": "Certify it", "text": "The description is already in the YAML. Certification tells Genie and business users that the data owner trusts this view.", "code": [["SQL", f"SET TAG ON TABLE {S}.<initials>_overinvoicing_metrics `system.certification_status` = `certified`;"]], "note": "Certifying needs permission on the governed tag. If it fails in the sandbox, skip it: the reference metric views are certified already."},
-     {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, port agent and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
+     {"t": "Write its wiki", "pill": "beta", "pillT": "Wikis: Beta", "where": ["Catalog", "your metric view", "Overview", "Create wiki"], "fields": [["Description", "Over-invoicing on final DA lines, per port, region, port agent, buyer type and expense category."], ["Page body", WIKI]], "docs": [["Table wikis", "uc-semantics/wikis"]]},
    ]},
   {"id": "ch5", "c": "blue", "icon": "i-agent", "k": "Step 5", "t": "Build the agent", "d": "Instructions, example SQL",
    "why": "Teach the agent what is not in the data: the analysts' own words and rules. Prioritize SQL (metric views, SQL expressions, example SQL) over text, and keep the text instructions short and never contradictory.",
